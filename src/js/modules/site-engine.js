@@ -36,7 +36,7 @@ export const THEMES = {
   visit: { icon: '🏠', label: 'เยี่ยมบ้าน / แผนที่' }, eval: { icon: '🏆', label: 'ห้องติดตามประเมินผลงาน (ยื่น อวช.)' }, fte: { icon: '📈', label: 'ห้องรายงานอัตรากำลัง (FTE)' }, web: { icon: '🌐', label: 'เว็บไซต์ / ระบบทั่วไป' },
 };
 const RULES = [
-  ['fte', /\bfte\b|อัตรากำลัง/], ['eval', /อวช|อ\.ว\.ช|ประเมินผลงาน|ติดตามผลงาน|ยื่นผลงาน|portfolio|performance-?(eval|review|track)/], ['vaccine', /vaccin|วัคซีน|\bepi\b|immuniz/], ['dental', /dental|ทันต|ฟัน/], ['pt', /physio|กายภาพ|\bpt\b|pt-?station/],
+  ['eval', /อวช|อ\.ว\.ช|ประเมินผลงาน|ติดตามผลงาน|ยื่นผลงาน|portfolio|performance-?(eval|review|track)/], ['fte', /\bfte\b|อัตรากำลัง/], ['vaccine', /vaccin|วัคซีน|\bepi\b|immuniz/], ['dental', /dental|ทันต|ฟัน/], ['pt', /physio|กายภาพ|\bpt\b|pt-?station/],
   ['ems', /ยานพาหนะ|พาหนะ|ขอใช้รถ|จองรถ|รถพยาบาล|รถ|ambulance|\bems\b|fleet|vehicle|carsystem/], ['hrd', /hrd|อบรม|training|บุคลากร|ทรัพยากรบุคคล/],
   ['ec', /\bec\b|จริยธรรม|วิจัย|ethic|research|\birb\b/], ['visit', /เยี่ยมบ้าน|home-?visit|แผนที่|\bmap\b/], ['doc', /สารบรรณ|เอกสาร|document|\bdocs?\b/], ['plan', /แผนงาน|ยุทธศาสตร์|strategy|\bplan\b|kpi|ตัวชี้วัด/],
 ];
@@ -177,6 +177,9 @@ export const PAGE_KINDS = {
   'p:cal': { icon: '📅', label: 'ตาราง / ปฏิทิน' }, 'p:swap': { icon: '🔄', label: 'สลับ / แลกเปลี่ยน' }, 'p:report': { icon: '🖨️', label: 'รายงาน' },
   'p:admin': { icon: '🛠️', label: 'ผู้ดูแลระบบ' }, 'p:form': { icon: '📝', label: 'แบบฟอร์ม / ขอใช้' }, 'p:login': { icon: '🔑', label: 'เข้าสู่ระบบ' },
   'p:page': { icon: '📄', label: 'หน้าทั่วไป' }, 'p:other': { icon: '📦', label: 'หน้าอื่นๆ รวมกัน' },
+  // pages of the other systems (the room looks like the TOPIC of the page): research ethics · training · evaluation of work · workforce · letters · plans · vaccines
+  'p:ethic': { icon: '⚖️', label: 'พิจารณาจริยธรรม / โครงการวิจัย' }, 'p:train': { icon: '🎓', label: 'อบรม / หลักสูตร' }, 'p:eval': { icon: '🏆', label: 'ประเมินผลงาน' },
+  'p:staff': { icon: '👥', label: 'อัตรากำลัง / บุคลากร' }, 'p:doc': { icon: '🗂️', label: 'หนังสือ / สารบรรณ' }, 'p:plan': { icon: '🎯', label: 'แผนงาน / ยุทธศาสตร์' }, 'p:vaccine': { icon: '💉', label: 'วัคซีน' },
 };
 export const kindMeta = (k) => THEMES[k] || PAGE_KINDS[k] || PAGE_KINDS['p:page'];
 
@@ -184,6 +187,9 @@ export const kindMeta = (k) => THEMES[k] || PAGE_KINDS[k] || PAGE_KINDS['p:page'
 const PAGE_RULES = [
   ['p:login', /login|signin|เข้าสู่ระบบ|auth/], ['p:ems', /(^|[^a-z])ems/], ['p:dash', /dashboard|summary|overview|สรุป|แดชบอร์ด/], ['p:map', /map|route|แผนที่|เส้นทาง/],
   ['p:mile', /mile|odometer|ไมล์/], ['p:check', /check|inspect|ตรวจ/], ['p:cal', /table|schedule|calendar|roster|ตาราง|ปฏิทิน/], ['p:swap', /swap|exchange|แลก|สลับ/],
+  ['p:ethic', /ethic|\birb\b|committee|reviewer|protocol|proposal|research|จริยธรรม|วิจัย|กรรมการ|โครงร่าง|พิจารณา|รับรอง|ผู้วิจัย/], ['p:train', /train|course|class|certificate|อบรม|หลักสูตร|ใบรับรอง|วิทยากร/],
+  ['p:eval', /award|portfolio|assess|evaluat|อวช|ประเมิน|ผลงาน/], ['p:staff', /\bfte\b|staff|personnel|employee|workforce|บุคลากร|อัตรากำลัง|ตำแหน่ง/], ['p:doc', /(^|[^a-z])docs?([^a-z]|$)|document|letter|memo|registry|saraban|หนังสือ|สารบรรณ|ลงรับ/],
+  ['p:plan', /(^|[^a-z])plan|strategy|kpi|แผนงาน|ยุทธศาสตร์|ตัวชี้วัด|เป้าหมาย/], ['p:vaccine', /vaccin|immuniz|วัคซีน|ฉีดวัคซีน/],
   ['p:report', /report|export|print|รายงาน/], ['p:admin', /admin|setting|manage|config|ตั้งค่า|จัดการ/], ['p:form', /form|request|booking|register|submit|new|ขอ|จอง|ลงทะเบียน|บันทึก/],
   ['p:home', /^(|index|home|main|default|หน้าแรก)$/],
 ];

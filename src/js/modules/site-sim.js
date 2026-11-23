@@ -583,12 +583,14 @@ export function mountSiteFloor(host, opts = {}) {
       box(cx, cy - 0.85, 1.7, 0.06, 0.8, '#f1f5f9', 0.4); faceY(cx - 0.7, cx + 0.1, cy - 0.819, 1.05, 1.11, col); faceY(cx - 0.7, cx + 0.5, cy - 0.819, 0.93, 0.97, '#94a3b8'); faceY(cx - 0.7, cx - 0.1, cy - 0.819, 0.81, 0.85, '#94a3b8');
       box(cx + 0.55, cy - 0.5, 0.35, 0.28, 0.45, pal.desk);
       for (const j of [0, 1]) for (const k of [-1, 0, 1]) { const x = cx + k * 0.55; const y = cy - 0.05 + j * 0.55; box(x, y - 0.18, 0.2, 0.14, 0.24, shade(col, 0.9), 0.06); disc(x, y - 0.2, 0.46, tw * 0.04, SK); box(x, y, 0.42, 0.26, 0.24, pal.desk); box(x, y - 0.02, 0.16, 0.02, 0.1, '#e2e8f0', 0.24); }
-    } else if (th === 'ec') {   // ห้องวิจัย: lab bench, microscope, flasks, document table + ethics shield
-      box(cx, cy - 0.35, 1.7, 0.5, 0.4, '#e2e8f0'); box(cx, cy - 0.35, 1.7, 0.5, 0.06, '#0f766e', 0.4);
-      box(cx - 0.55, cy - 0.35, 0.28, 0.24, 0.05, '#334155', 0.46); box(cx - 0.58, cy - 0.4, 0.08, 0.08, 0.38, '#475569', 0.5); box(cx - 0.5, cy - 0.35, 0.26, 0.09, 0.07, '#94a3b8', 0.82);
-      box(cx - 0.05, cy - 0.35, 0.15, 0.15, 0.22, '#22d3ee', 0.46); box(cx + 0.25, cy - 0.35, 0.15, 0.15, 0.3, '#4ade80', 0.46); box(cx + 0.55, cy - 0.35, 0.15, 0.15, 0.18, '#fbbf24', 0.46);
-      box(cx - 0.2, cy + 0.5, 1.2, 0.36, 0.3, '#cbd5e1'); box(cx - 0.45, cy + 0.5, 0.3, 0.22, 0.05, '#ffffff', 0.3); box(cx - 0.45, cy + 0.5, 0.3, 0.22, 0.05, '#f8fafc', 0.35);
-      const [sx, sy] = P(cx + 0.6, cy + 0.5, Z(0.95)); const u = tw * 0.085; poly([[sx - u, sy - u], [sx + u, sy - u], [sx + u, sy], [sx, sy + u * 1.35], [sx - u, sy]], col, '#ffffff', 1.2);
+    } else if (th === 'ec') {   // คณะกรรมการจริยธรรมการวิจัย (EC Online Submission): scales of justice, committee table with a laptop (online submission), protocols + approval stamp, ethics shield
+      box(cx - 0.55, cy - 0.6, 0.09, 0.09, 1.0, '#94a3b8'); box(cx - 0.55, cy - 0.6, 0.8, 0.06, 0.05, '#f59e0b', 1.0);
+      for (const [dx, dz] of [[-0.9, 0.74], [-0.2, 0.84]]) { box(cx + dx, cy - 0.6, 0.02, 0.02, 1.0 - dz - 0.02, '#cbd5e1', dz + 0.04); box(cx + dx, cy - 0.6, 0.3, 0.24, 0.04, '#fbbf24', dz); }
+      box(cx + 0.1, cy + 0.25, 1.7, 0.62, 0.3, pal.desk);
+      for (let k = 0; k < 3; k++) box(cx + 0.5, cy + 0.27, 0.36, 0.26, 0.035, k % 2 ? '#e2e8f0' : '#ffffff', 0.3 + k * 0.035);
+      box(cx - 0.12, cy + 0.3, 0.42, 0.28, 0.03, '#334155', 0.3); box(cx - 0.12, cy + 0.16, 0.42, 0.04, 0.28, lit ? shade(col, 1 + (blink ? 0.1 : 0)) : pal.screen, 0.3);
+      box(cx + 0.85, cy + 0.38, 0.13, 0.13, 0.14 - (blink ? 0.05 : 0), '#16a34a', 0.3);
+      const [sx, sy] = P(cx + 0.75, cy - 0.55, Z(1.0)); const u = tw * 0.085; poly([[sx - u, sy - u], [sx + u, sy - u], [sx + u, sy], [sx, sy + u * 1.35], [sx - u, sy]], col, '#ffffff', 1.2);
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, u * 0.22); ctx.beginPath(); ctx.moveTo(sx - u * 0.45, sy - u * 0.1); ctx.lineTo(sx - u * 0.1, sy + u * 0.35); ctx.lineTo(sx + u * 0.5, sy - u * 0.5); ctx.stroke();
     } else if (th === 'vaccine') {   // ห้องวัคซีน: cold-chain fridge, exam bed, vial tray, nurse
       box(cx - 0.62, cy - 0.5, 0.5, 0.5, 1.15, '#e0f2fe'); faceY(cx - 0.86, cx - 0.38, cy - 0.248, 0.6, 0.64, '#93c5fd'); faceY(cx - 0.55, cx - 0.5, cy - 0.248, 0.7, 0.95, '#64748b'); faceY(cx - 0.55, cx - 0.5, cy - 0.248, 0.2, 0.45, '#64748b');
@@ -611,6 +613,10 @@ export function mountSiteFloor(host, opts = {}) {
       box(cx + 0.62, cy + 0.12, 0.24, 0.3, 0.2, '#cbd5e1'); box(cx + 0.84, cy + 0.12, 0.2, 0.3, 0.32, '#e2e8f0'); box(cx + 0.4, cy + 0.12, 0.2, 0.3, 0.12, '#94a3b8');   // podium 2 · 1 · 3
       box(cx + 0.84, cy + 0.12, 0.05, 0.05, 0.14, '#f59e0b', 0.32); disc(cx + 0.84, cy + 0.12, 0.54, tw * 0.07, '#fbbf24'); disc(cx + 0.84, cy + 0.12, 0.54, tw * 0.036, '#fde68a');
       person(cx - 0.05, cy + 0.62, '#ffffff', false, now, 0.95, 'head', 5, false);
+    } else if (th === 'fte') {   // รายงานอัตรากำลัง (FTE): organisation chart on the back board, a desk with a rising headcount bar chart
+      box(cx, cy - 0.8, 1.7, 0.06, 0.9, '#f8fafc', 0.4); faceY(cx - 0.2, cx + 0.2, cy - 0.769, 1.12, 1.26, col); faceY(cx - 0.02, cx + 0.02, cy - 0.769, 1.0, 1.12, '#94a3b8'); faceY(cx - 0.62, cx + 0.62, cy - 0.769, 0.98, 1.0, '#94a3b8');
+      for (const x of [-0.62, 0, 0.62]) { faceY(cx + x - 0.02, cx + x + 0.02, cy - 0.769, 0.88, 0.98, '#94a3b8'); faceY(cx + x - 0.18, cx + x + 0.18, cy - 0.769, 0.74, 0.88, '#38bdf8'); }
+      box(cx, cy + 0.2, 1.3, 0.55, 0.3, pal.desk); for (let k = 0; k < 5; k++) box(cx - 0.45 + k * 0.22, cy + 0.2, 0.14, 0.14, 0.08 + 0.07 * k + (blink && k === 4 ? 0.03 : 0), k === 4 ? col : '#38bdf8', 0.3);
     } else if (th === 'plan') {   // ห้องแผนงาน: Gantt wall board + planning table
       box(cx, cy - 0.8, 1.7, 0.06, 0.9, '#f8fafc', 0.4); faceY(cx - 0.75, cx - 0.1, cy - 0.769, 1.12, 1.2, col); faceY(cx - 0.4, cx + 0.3, cy - 0.769, 0.97, 1.05, '#f59e0b'); faceY(cx - 0.1, cx + 0.65, cy - 0.769, 0.82, 0.9, '#16a34a'); faceY(cx + 0.2, cx + 0.7, cy - 0.769, 0.67, 0.75, '#8b5cf6');
       box(cx, cy + 0.15, 1.3, 0.55, 0.3, pal.desk); box(cx - 0.2, cy + 0.15, 0.45, 0.3, 0.03, '#334155', 0.3); box(cx + 0.35, cy + 0.1, 0.12, 0.12, 0.02, '#fde047', 0.3); box(cx + 0.5, cy + 0.25, 0.12, 0.12, 0.02, '#fb7185', 0.3);
@@ -702,7 +708,7 @@ export function mountSiteFloor(host, opts = {}) {
       d.rooms.forEach((r) => {
         const u = wg && wg.units[r.p]; if (!u) return; const rc = roomColor(u.kind); const hot = F.rm[i][r.p].length > 0; const hv = !!hoverT && hoverT.i === i && hoverT.p === r.p; const k = Math.max(0.34, Math.min(0.62, r.w / 2.7));
         ctx.globalAlpha = 0.12 + 0.42 * (u.pv / mxw); poly(rectPts(r.x0, r.y0, r.x1, r.y1), rc); ctx.globalAlpha = 1; poly(rectPts(r.x0, r.y0, r.x1, r.y1), null, hv ? pal.ink : rc, hv ? 2.4 : 1);
-        items.push({ d: r.c[0] + r.c[1] + 0.02, f: () => { ctx.globalAlpha = u.pv ? 1 : 0.55; scaled(k, r.px, r.c[1], () => drawRoom(kit, u.kind, r.px, r.c[1], rc, hot, now)); ctx.globalAlpha = 1; if (u.realtime > 0) dotAt(r.px, r.c[1], 0.95 * k + 0.5, STATE_COL.ok, true, now, r.p); } });
+        items.push({ d: r.c[0] + r.c[1] + 0.02, f: () => { ctx.globalAlpha = u.pv ? 1 : 0.55; scaled(k, r.px, r.c[1], () => drawRoom(kit, u.kind, r.px, r.c[1], rc, hot, now, themes[i])); ctx.globalAlpha = 1; if (u.realtime > 0) dotAt(r.px, r.c[1], 0.95 * k + 0.5, STATE_COL.ok, true, now, r.p); } });
         whits.push({ i, p: r.p, key: u.key, d: r.c[0] + r.c[1], ...bbox([...rectPts(r.x0, r.y0, r.x1, r.y1), P(r.x0, r.y0, Z(0.8))]) });
         if (hv) { const [qx, qy] = P(r.c[0], r.y1 - 0.14, 0); labels.push({ x: qx, y: qy, text: `${kindMeta(u.kind).icon} ${short(u.name, 18)}`, col: rc, sc: 0.8, prio: 2 }); }   // page names only when pointed at (a wall of pills hid the models)
       });
@@ -1454,11 +1460,11 @@ export function mountSiteFloor(host, opts = {}) {
   /** What to draw in each cell: stations (projects) on the floor, rooms (pages) inside a system. */
   function zones() {
     if (ins) {
-      const top = ins.top;
+      const top = ins.top; const insTheme = themes[ins.idx];
       return ins.units.map((u) => ({ key: u.key, col: roomColor(u.kind), pv: u.pv, lit: u.pv > 0, live: u.pv > 0 && (u.realtime > 0 || u.key === top), alpha: u.pv ? 1 : 0.6, icon: kindMeta(u.kind).icon, name: u.name, top: u.key === top && u.pv > 0,
         dot: u.realtime > 0 ? STATE_COL.ok : null, dotBlink: true, dotZ: 1.55, lineCol: (F, i) => (F.work[i].length ? roomColor(u.kind) : null),
         line: (F, i) => `≈${fmt(F.cum[i] * ins.pf)} ครั้ง${u.realtime ? ` · ออนไลน์ ${fmt(u.realtime)}` : ''}`, val: (F, i) => F.cum[i] * ins.pf, rt: u.realtime || 0,
-        prop: (g, cx, cy, col, live, now) => drawRoom(g, u.kind, cx, cy, col, live, now) }));
+        prop: (g, cx, cy, col, live, now) => drawRoom(g, u.kind, cx, cy, col, live, now, insTheme) }));
     }
     const topKey = sm.top && sm.top.pv > 0 ? sm.top.key : '';
     return sites.map((s, i) => { const st = stateOf(s); const lit = st === 'ok';

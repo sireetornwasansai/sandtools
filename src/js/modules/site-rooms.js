@@ -5,7 +5,10 @@
 export const PAGE_COL = {
   'p:home': '#3758f9', 'p:dash': '#7c3aed', 'p:map': '#0891b2', 'p:ems': '#dc2626', 'p:check': '#16a34a', 'p:mile': '#d97706', 'p:cal': '#0b7a7c',
   'p:swap': '#be185d', 'p:report': '#64748b', 'p:admin': '#475569', 'p:form': '#c2410c', 'p:login': '#0f766e', 'p:page': '#3758f9', 'p:other': '#94a3b8',
+  'p:ethic': '#7c3aed', 'p:train': '#c2410c', 'p:eval': '#0b7a7c', 'p:staff': '#0891b2', 'p:doc': '#b45309', 'p:plan': '#16a34a', 'p:vaccine': '#0d9488',
 };
+/** A page the engine could not classify (p:page) takes the look of its SYSTEM's topic, so every room of a research-ethics system looks like ethics work, and so on. */
+export const TOPIC_ROOM = { ec: 'p:ethic', hrd: 'p:train', eval: 'p:eval', fte: 'p:staff', doc: 'p:doc', plan: 'p:plan', vaccine: 'p:vaccine' };
 export const roomColor = (kind) => PAGE_COL[kind] || PAGE_COL['p:page'];
 
 /**
@@ -13,8 +16,9 @@ export const roomColor = (kind) => PAGE_COL[kind] || PAGE_COL['p:page'];
  * @param {string} kind page kind (see PAGE_KINDS)  @param {number} cx room centre x  @param {number} cy room centre y
  * @param {string} col room colour  @param {boolean} lit people are in the room → lights / screens animate  @param {number} now ms
  */
-export function drawRoom(g, kind, cx, cy, col, lit, now) {
+export function drawRoom(g, kind, cx, cy, col, lit, now, theme = '') {
   const { ctx, P, Z, tw, pal, box, faceY, disc, poly, shade } = g;
+  if (kind === 'p:page' && TOPIC_ROOM[theme]) kind = TOPIC_ROOM[theme];
   const anim = lit && !g.reduced; const blink = anim ? Math.floor(now / 320) % 2 : 0; const sw = anim ? Math.sin(now / 700) : 0;
   const u = tw / 2;   // pixels per world unit
   /** Draw on the wall that faces the viewer (+y side): fn(u) works in world units, x → right, y → *down* (so pass -height). */
@@ -118,6 +122,44 @@ export function drawRoom(g, kind, cx, cy, col, lit, now) {
       box(cx - 0.55, cy + 0.05, 0.16, 0.16, 0.9, '#475569'); box(cx + 0.55, cy + 0.05, 0.16, 0.16, 0.9, '#475569'); box(cx - 0.55, cy + 0.05, 0.2, 0.2, 0.06, col, 0.9);
       box(cx - 0.55 + 0.55 * (anim ? 0.5 + 0.5 * sw : 0) + 0.45 * (anim ? 0 : 1), cy + 0.05, 0.9 * (anim ? 1 - 0.5 * (0.5 + 0.5 * sw) : 1), 0.06, 0.07, '#f59e0b', 0.55);
       board(cx, cy - 0.75, 0.8, 0.7, 0.45, '#0f172a'); wall(cx, front(cy - 0.75), 0.7, () => { ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(-0.14 * u, -0.13 * u, 0.28 * u, 0.22 * u, 3); ctx.fill(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = Math.max(2, u * 0.05); ctx.beginPath(); ctx.arc(0, -0.13 * u, 0.09 * u, Math.PI, 0); ctx.stroke(); }); break;
+    }
+    case 'p:ethic': {   // research-ethics committee: scales of justice, committee table with a laptop (online submission), a stack of protocols and an approval stamp
+      box(cx - 0.5, cy - 0.6, 0.09, 0.09, 1.0, '#94a3b8'); box(cx - 0.5, cy - 0.6, 0.78, 0.06, 0.05, '#f59e0b', 1.0);
+      for (const [dx, dz] of [[-0.85, 0.74], [-0.15, 0.84]]) { box(cx + dx, cy - 0.6, 0.02, 0.02, 1.0 - dz - 0.02, '#cbd5e1', dz + 0.04); box(cx + dx, cy - 0.6, 0.28, 0.22, 0.04, '#fbbf24', dz); }
+      desk(cx + 0.1, cy + 0.25, 1.5, 0.6);
+      for (let k = 0; k < 3; k++) box(cx - 0.4, cy + 0.27, 0.34, 0.24, 0.035, k % 2 ? '#e2e8f0' : '#ffffff', 0.3 + k * 0.035);
+      box(cx + 0.18, cy + 0.3, 0.4, 0.26, 0.03, '#334155', 0.3); box(cx + 0.18, cy + 0.17, 0.4, 0.04, 0.26, lit ? shade(col, 1 + 0.12 * blink) : pal.screen, 0.3);
+      box(cx + 0.66, cy + 0.38, 0.13, 0.13, 0.14 - (anim ? 0.06 * Math.max(0, sw) : 0), '#16a34a', 0.3); break;
+    }
+    case 'p:train': {   // training: whiteboard with a course outline and a certificate, two student desks with a graduation cap
+      board(cx, cy - 0.8, 1.7, 0.9, 0.4, '#f1f5f9');
+      wall(cx - 0.72, front(cy - 0.8), 0.78, () => { rect(0, 0.22, 0.75, 0.06, col); rect(0, 0.1, 0.55, 0.045, '#94a3b8'); rect(0, -0.02, 0.65, 0.045, '#94a3b8'); rect(0.95, -0.04, 0.5, 0.4, '#fef3c7'); rect(1.0, 0.18, 0.4, 0.04, '#f59e0b'); rect(1.0, 0.08, 0.3, 0.03, '#94a3b8'); });
+      for (const k of [-1, 1]) { desk(cx + k * 0.5, cy + 0.2, 0.7, 0.4); box(cx + k * 0.5, cy + 0.12, 0.3, 0.04, 0.2, lit ? shade(col, 1 + 0.1 * blink) : pal.screen, 0.3); }
+      box(cx + 0.5, cy + 0.3, 0.26, 0.26, 0.03, '#111827', 0.3); box(cx + 0.5, cy + 0.3, 0.13, 0.13, 0.05, '#111827', 0.33); box(cx + 0.63, cy + 0.3, 0.03, 0.03, 0.1, '#fbbf24', 0.2); break;
+    }
+    case 'p:eval': {   // evaluation of work: shelf of portfolios, desk with folders in review, a trophy on a small podium
+      box(cx - 0.45, cy - 0.58, 0.9, 0.36, 0.9, '#cbd5e1'); for (let k = 0; k < 4; k++) box(cx - 0.75 + k * 0.2, cy - 0.58, 0.14, 0.3, 0.2, ['#60a5fa', '#16a34a', '#f59e0b', col][k], 0.9);
+      desk(cx - 0.1, cy + 0.3, 1.0, 0.5); box(cx - 0.3, cy + 0.3, 0.36, 0.26, 0.04, '#60a5fa', 0.3); box(cx - 0.3, cy + 0.3, 0.34, 0.24, 0.04, '#fbbf24', 0.34); box(cx + 0.1, cy + 0.3, 0.3, 0.04, 0.2, lit ? shade(col, 1 + 0.1 * blink) : pal.screen, 0.3);
+      box(cx + 0.65, cy - 0.15, 0.32, 0.32, 0.26, '#e2e8f0'); box(cx + 0.65, cy - 0.15, 0.06, 0.06, 0.16, '#f59e0b', 0.26); disc(cx + 0.65, cy - 0.15, 0.56, tw * 0.065, '#fbbf24'); disc(cx + 0.65, cy - 0.15, 0.56, tw * 0.033, '#fde68a'); break;
+    }
+    case 'p:staff': {   // workforce / FTE: organisation chart on the wall, a desk with a rising bar chart
+      board(cx, cy - 0.8, 1.7, 0.9, 0.4, '#f8fafc');
+      wall(cx - 0.72, front(cy - 0.8), 0.74, () => { rect(0.55, 0.62, 0.34, 0.14, col); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(1.2, u * 0.03); ctx.beginPath(); ctx.moveTo(0.72 * u, -0.62 * u); ctx.lineTo(0.72 * u, -0.5 * u); ctx.moveTo(0.18 * u, -0.5 * u); ctx.lineTo(1.26 * u, -0.5 * u); for (const x of [0.18, 0.72, 1.26]) { ctx.moveTo(x * u, -0.5 * u); ctx.lineTo(x * u, -0.44 * u); } ctx.stroke(); for (const x of [0.02, 0.56, 1.1]) rect(x, 0.3, 0.32, 0.14, '#38bdf8'); });
+      desk(cx, cy + 0.3, 1.3, 0.45); for (let k = 0; k < 5; k++) box(cx - 0.4 + k * 0.2, cy + 0.32, 0.12, 0.12, 0.06 + 0.06 * k + (anim && k === 4 ? 0.02 * Math.abs(sw) : 0), k === 4 ? col : '#38bdf8', 0.3); break;
+    }
+    case 'p:doc': {   // letters / registry: filing cabinets with coloured files, a desk with a rubber stamp
+      for (const k of [-1, 0, 1]) { const x = cx + k * 0.58; box(x, cy - 0.5, 0.5, 0.5, 0.95, '#94a3b8'); faceY(x - 0.2, x + 0.2, cy - 0.249, 0.2, 0.24, '#64748b'); faceY(x - 0.2, x + 0.2, cy - 0.249, 0.5, 0.54, '#64748b'); faceY(x - 0.2, x + 0.2, cy - 0.249, 0.8, 0.84, '#64748b'); box(x, cy - 0.5, 0.32, 0.22, 0.14, k === 0 ? col : k < 0 ? '#f59e0b' : '#60a5fa', 0.95); }
+      desk(cx, cy + 0.4, 1.2, 0.4); box(cx - 0.25, cy + 0.4, 0.3, 0.22, 0.04, '#ffffff', 0.3); box(cx + 0.3, cy + 0.4, 0.14, 0.14, 0.12 - (anim ? 0.05 * Math.max(0, sw) : 0), '#dc2626', 0.3); break;
+    }
+    case 'p:plan': {   // plans / strategy: gantt wall with a target, planning table with sticky notes
+      board(cx, cy - 0.8, 1.7, 0.9, 0.4, '#f8fafc');
+      wall(cx - 0.72, front(cy - 0.8), 0.74, () => { rect(0, 0.66, 0.65, 0.07, col); rect(0.3, 0.52, 0.7, 0.07, '#f59e0b'); rect(0.55, 0.38, 0.55, 0.07, '#16a34a'); rect(0.2, 0.24, 0.5, 0.07, '#8b5cf6'); ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dc2626'; ctx.lineWidth = Math.max(1.5, u * 0.04); for (const r of [0.2, 0.12]) { ctx.beginPath(); ctx.arc(1.3 * u, -0.5 * u, r * u, 0, 7); ctx.stroke(); } ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(1.3 * u, -0.5 * u, 0.05 * u, 0, 7); ctx.fill(); });
+      desk(cx, cy + 0.3, 1.3, 0.5); box(cx - 0.25, cy + 0.3, 0.45, 0.3, 0.03, '#334155', 0.3); box(cx + 0.3, cy + 0.25, 0.12, 0.12, 0.02, '#fde047', 0.3); box(cx + 0.45, cy + 0.38, 0.12, 0.12, 0.02, '#fb7185', 0.3); break;
+    }
+    case 'p:vaccine': {   // vaccines: cold-chain fridge, vial tray, a couch for the injection
+      box(cx - 0.6, cy - 0.5, 0.5, 0.5, 1.15, '#e0f2fe'); faceY(cx - 0.84, cx - 0.36, cy - 0.248, 0.6, 0.64, '#93c5fd'); faceY(cx - 0.53, cx - 0.48, cy - 0.248, 0.7, 0.95, '#64748b'); faceY(cx - 0.53, cx - 0.48, cy - 0.248, 0.2, 0.45, '#64748b');
+      box(cx + 0.1, cy + 0.2, 1.0, 0.5, 0.28, '#0d9488'); box(cx - 0.28, cy + 0.2, 0.25, 0.4, 0.06, '#f8fafc', 0.28);
+      box(cx + 0.62, cy - 0.45, 0.35, 0.3, 0.4, '#cbd5e1'); for (const d of [0, 1, 2]) { box(cx + 0.52 + d * 0.1, cy - 0.45, 0.07, 0.07, 0.13, '#38bdf8', 0.4); box(cx + 0.52 + d * 0.1, cy - 0.45, 0.07, 0.07, 0.03, '#ef4444', 0.53); } break;
     }
     case 'p:other': {   // other pages: stacked boxes and folders
       box(cx - 0.35, cy, 0.5, 0.45, 0.3, '#94a3b8'); box(cx + 0.25, cy + 0.1, 0.5, 0.45, 0.3, '#cbd5e1'); box(cx - 0.05, cy + 0.05, 0.45, 0.4, 0.3, shade('#94a3b8', 1.15), 0.3); box(cx - 0.35, cy - 0.4, 0.36, 0.2, 0.1, col, 0.3); break;
