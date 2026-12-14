@@ -657,20 +657,23 @@ export function campusLayout() {
    *  the dairy co-operative (สหกรณ์โคนมแม่โจ้) behind it, ponds + vegetable plots on the west side, tin-roofed sheds + a grove of trees on the east side, and a wire fence round the back and the west edge. */
   const back = (() => {
     const yR0 = -24.5; const yR1 = -23.3;                                                                                           // the back service road (E–W)
-    const lot = { x0: 10.4, x1: 21.8, y0: -22.6, y1: -14.2, rows: [-21.6, -20.55, -18.9, -17.85, -16.2, -15.15] };                    // overflow car park; rows nose-to-nose in pairs
-    const coop = { x0: 11.2, x1: 20.2, y0: -27.7, y1: -25.2, h: 1.5, name: 'สหกรณ์โคนมแม่โจ้ จำกัด' };                                  // dairy co-op: long warehouse + loading dock
-    const ponds = [{ c: [3.3, -18.5], rx: 2.6, ry: 1.55, k: 1 }, { c: [3.2, -25.3], rx: 2.3, ry: 1.35, k: 2 }, { c: [6.6, -28.0 + 1.0], rx: 1.0, ry: 0.7, k: 3 }];
-    const plots = [{ x0: 0.5, y0: -15.7, x1: 7.6, y1: -12.9, col: '#4c9a46' }, { x0: 0.5, y0: -22.6, x1: 7.6, y1: -20.9, col: '#6aa84f' }, { x0: 6.3, y0: -20.5, x1: 7.7, y1: -16.4, col: '#58a24a' }];   // vegetable beds
-    const sheds = [{ x0: 22.6, x1: 24.2, y0: -21.6, y1: -19.6, h: 0.7, col: '#8d97a3' }, { x0: 22.5, x1: 24.1, y0: -18.6, y1: -17.0, h: 0.62, col: '#7f8c9b' }, { x0: 22.7, x1: 24.2, y0: -15.6, y1: -14.2, h: 0.66, col: '#9aa3ad' }, { x0: 22.8, x1: 24.4, y0: -27.4, y1: -25.4, h: 0.74, col: '#8793a1' }, { x0: 8.8, x1: 10.2, y0: -27.6, y1: -26.1, h: 0.64, col: '#a4acb5' }];
-    const roads = [{ x0: WX - 0.8, x1: RX + 0.8, y0: yR0, y1: yR1 }, { x0: WX - 0.8, x1: WX + 0.8, y0: yR0, y1: -12.7 }, { x0: RX - 0.8, x1: RX + 0.8, y0: yR0, y1: -11.0 }];
-    const noTree = [[7.7, -29, 26.9, -23.0, 'road'], [10.3, -22.7, 21.9, -14.1], [0.3, -26.9, 5.9, -16.0], [0.3, -22.9, 8, -20.7], [0.3, -16, 7.8, -12.7], [10.8, -28, 20.4, -25.0], [22.4, -27.7, 24.6, -14.1, 'shed'], [8.6, -13.2, 17.4, -11.2], [WX - 1.2, -30, WX + 1.2, -11], [RX - 1.2, -30, RX + 1.2, -11], [17.4, -13.5, 25, -8.5]];
+    const lot = { x0: 10.4, x1: 21.8, y0: -15.9, y1: -14.2, rows: [-15.2] };                                                         // a small car strip in front of the old children's ward
+    const ward = { x0: 11.6, x1: 20.4, y0: -21.8, y1: -16.9, h: 1.95, name: 'วอร์ดเด็ก (ตึกเก่า)' };                                   // the old building (red roof in the satellite view) = children's ward
+    const dorm = { x0: 10.6, x1: 22.4, y0: -27.9, y1: -25.4, h: 2.5, name: 'หอพัก' };                                                  // the dormitory at the very back
+    const coop = { x0: 0.7, x1: 6.5, y0: -20.6, y1: -18.1, h: 1.5, name: 'สหกรณ์โคนมแม่โจ้ จำกัด' };                                  // dairy co-op moved to the west (left) side
+    const exit = { x0: RX - 0.8, x1: RX + 0.8, y: -26.8 };                                                                            // back exit with a boom barrier
+    const ponds = [{ c: [3.0, -24.6], rx: 2.4, ry: 1.3, k: 1 }, { c: [6.6, -26.4], rx: 1.2, ry: 0.8, k: 3 }, { c: [2.4, -27.2], rx: 1.4, ry: 0.7, k: 2 }];
+    const plots = [{ x0: 0.5, y0: -15.7, x1: 7.6, y1: -12.9, col: '#4c9a46' }, { x0: 0.5, y0: -17.3, x1: 4.6, y1: -16.1, col: '#6aa84f' }, { x0: 5.4, y0: -17.3, x1: 7.7, y1: -16.1, col: '#58a24a' }];   // vegetable beds
+    const sheds = [{ x0: 22.6, x1: 24.2, y0: -21.6, y1: -19.6, h: 0.7, col: '#8d97a3' }, { x0: 22.5, x1: 24.1, y0: -18.6, y1: -17.0, h: 0.62, col: '#7f8c9b' }, { x0: 22.7, x1: 24.2, y0: -15.6, y1: -14.2, h: 0.66, col: '#9aa3ad' }, { x0: 8.8, x1: 10.2, y0: -27.6, y1: -26.1, h: 0.64, col: '#a4acb5' }];
+    const roads = [{ x0: WX - 0.8, x1: RX + 0.8, y0: yR0, y1: yR1 }, { x0: WX - 0.8, x1: WX + 0.8, y0: yR0, y1: -12.7 }, { x0: RX - 0.8, x1: RX + 0.8, y0: -D, y1: -11.0 }];
+    const noTree = [[7.7, -29, 26.9, -23.0, 'road'], [10.3, -22.7, 21.9, -14.1], [0.3, -28.6, 7.6, -17.5], [0.3, -16, 7.8, -12.7], [10.4, -28.2, 22.6, -25.0], [22.4, -22, 24.6, -14.1, 'shed'], [8.6, -13.2, 17.4, -11.2], [WX - 1.2, -30, WX + 1.2, -11], [RX - 1.2, -30, RX + 1.2, -11], [17.4, -13.5, 25, -8.5]];
     const trees = []; let sd = 7; const rnd = () => { sd = (Math.imul(sd, 1103515245) + 12345) >>> 0; return (sd >>> 8) / 16777216; };
     for (let k = 0; k < 600 && trees.length < 30; k++) {
       const x = 0.7 + rnd() * 25.2; const y = -D + 0.6 + rnd() * (D - 13.6); const bad = noTree.some(([a, b, c, d, t]) => t !== 'shed' && x > a && x < c && y > b && y < d) || (x > 22.4 && x < 24.6 && y > -27.7 && y < -14.1 && rnd() > 0.3);
       if (!bad && !trees.some((q) => Math.hypot(q.x - x, q.y - y) < 1.1)) trees.push({ x, y, s: 0.85 + rnd() * 0.6 });
     }
     for (let x = 22.6; x < 24.5; x += 0.8) for (const y of [-23.0, -12.9]) if (!trees.some((q) => Math.hypot(q.x - x, q.y - y) < 0.7)) trees.push({ x, y, s: 1.0 });   // the grove along the east side
-    return { road: { x0: WX - 0.8, x1: RX + 0.8, y0: yR0, y1: yR1 }, roads, lot, coop, ponds, plots, sheds, trees, fence: { x0: 0.25, x1: XE - 0.3, y0: -D + 0.2, y1: -11.6 } };
+    return { road: { x0: WX - 0.8, x1: RX + 0.8, y0: yR0, y1: yR1 }, roads, lot, ward, dorm, exit, coop, ponds, plots, sheds, trees, fence: { x0: 0.25, x1: XE - 0.3, y0: -D + 0.2, y1: -11.6 } };
   })();
   const lanes = [
     { x0: WX - 0.8, x1: 12.2, y0: 10.9, y1: 11.5 }, { x0: 12.2, x1: RX - 0.8, y0: 10.9, y1: 12.3 },       // the front road: ONE lane (west-bound) in front of the name wall — the motorcycle parking stands between that lane and the wall — and two lanes from the entrance east to the hospital road

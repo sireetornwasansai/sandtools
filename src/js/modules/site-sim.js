@@ -839,7 +839,7 @@ export function mountSiteFloor(host, opts = {}) {
       for (const [x, y, ang, k] of [[bo.x0 + 2.7, bo.y0 - 0.65, 0.12, 1], [bo.x0 + 3.8, bo.y0 - 1.1, -0.18, 2], [bo.x1 - 1.2, bo.y0 - 0.8, 0.22, 3]]) parked.push({ x, y, ang, v: { kind: k === 3 ? 'van' : 'car', col: cc(k), lit: false } }); }
     parked.push({ x: 5.6, y: 6.55, ang: 0.05, v: { kind: 'van', col: '#8b8f96', lit: false } });
     for (const [x, y, ang, k] of [[1.5, 11.95, 0.1, 4], [3.2, 12.0, -0.12, 5], [5.0, 11.9, 0.08, 6]]) parked.push({ x, y, ang, v: { kind: k === 6 ? 'van' : 'car', col: CAR_COLS[Math.floor(hash01(k * 31 + 7) * CAR_COLS.length)], lit: false } });   // shoppers' cars on the bare ground in front of the market   // the pickup beside the co-op market (after the street-view photo)
-    { const lot = L.back.lot; let n5 = 0; lot.rows.forEach((ry, ri) => { const dens = [0.2, 0.3, 0.45, 0.55, 0.8, 0.86][ri] || 0.5; for (let x = lot.x0 + 0.55; x < lot.x1 - 0.4; x += 0.66) { n5 += 1; if (hash01(n5 * 17 + 9) > dens) continue; parked.push({ x: x + (hash01(n5 * 3) - 0.5) * 0.06, y: ry + (hash01(n5 * 5) - 0.5) * 0.08, ang: (ri % 2 ? -1 : 1) * Math.PI / 2 + (hash01(n5 * 7) - 0.5) * 0.08, v: { kind: hash01(n5 * 11) > 0.84 ? 'van' : 'car', col: CAR_COLS[Math.floor(hash01(n5 * 13) * CAR_COLS.length)], lit: false } }); } }); }   // the overflow car park behind the hospital: crowded near the buildings, thin at the back
+    { const lot = L.back.lot; let n5 = 0; lot.rows.forEach((ry, ri) => { const dens = [0.8][ri] || 0.5; for (let x = lot.x0 + 0.55; x < lot.x1 - 0.4; x += 0.66) { n5 += 1; if (hash01(n5 * 17 + 9) > dens) continue; parked.push({ x: x + (hash01(n5 * 3) - 0.5) * 0.06, y: ry + (hash01(n5 * 5) - 0.5) * 0.08, ang: (ri % 2 ? -1 : 1) * Math.PI / 2 + (hash01(n5 * 7) - 0.5) * 0.08, v: { kind: hash01(n5 * 11) > 0.84 ? 'van' : 'car', col: CAR_COLS[Math.floor(hash01(n5 * 13) * CAR_COLS.length)], lit: false } }); } }); }   // the overflow car park behind the hospital: crowded near the buildings, thin at the back
     const bikes = []; { const b = L.bikes; let n2 = 0; for (const [yc, ang, xo] of [[b.y0 + 0.27, Math.PI / 2, 0], [b.y1 - 0.2, -Math.PI / 2, 0.14]]) for (let x = b.x0 + 0.22 + xo; x < b.x1 - 0.12; x += 0.28) { n2 += 1; if (hash01(n2 * 11 + 5) > 0.9) continue; bikes.push({ x, y: yc, ang, col: CAR_COLS[Math.floor(hash01(n2 * 17) * CAR_COLS.length)] }); } }   // motorcycles packed in two rows (staggered) right behind the hospital name wall
     { const g = L.gravel; let n4 = 0; for (const [cx, ang] of [[g.x0 + 0.95, 0], [g.x1 - 0.95, Math.PI]]) for (let y = g.y0 + 0.6; y < g.y1 - 0.4; y += 0.72) { n4 += 1; if (hash01(n4 * 13 + 41) > 0.52) continue; parked.push({ x: cx, y, ang, v: { kind: hash01(n4 * 5) > 0.75 ? 'van' : 'car', col: CAR_COLS[Math.floor(hash01(n4 * 29) * CAR_COLS.length)], lit: false } }); } }   // cars on the gravel car park (two rows facing a wide aisle)
     { const sp = L.sidePark; let n3 = 0; for (let y = sp.y0 + 0.35; y < sp.y1 - 0.2; y += 0.7) { n3 += 1; if (hash01(n3 * 19 + 3) > 0.7) continue; parked.push({ x: (sp.x0 + sp.x1) / 2, y, ang: 0, v: { kind: 'car', col: CAR_COLS[Math.floor(hash01(n3 * 23) * CAR_COLS.length)], lit: false } }); } }   // cars parked along the road beside the emergency building
@@ -1240,14 +1240,10 @@ export function mountSiteFloor(host, opts = {}) {
   function pondPts(q, grow = 0) { const pts = []; for (let k = 0; k < 28; k++) { const th = (k / 28) * Math.PI * 2; const w = 1 + 0.13 * Math.sin(3 * th + q.k * 1.7) + 0.08 * Math.sin(5 * th + q.k); pts.push([q.c[0] + (q.rx + grow) * w * Math.cos(th), q.c[1] + (q.ry + grow) * w * Math.sin(th)]); } return pts; }
   function rearGround() {
     const B = HL.back; const rc = (x0, y0, x1, y1, col, a = 1) => { ctx.globalAlpha = a; poly(rectPts(x0, y0, x1, y1), col); ctx.globalAlpha = 1; }; const l = B.lot;
-    // the overflow car park: pale red-brown bare earth, packed aisles, tyre tracks, speckles
-    rc(l.x0, l.y0, l.x1, l.y1, Cc('#c6aa7c')); for (let k = 0; k < l.rows.length; k += 2) rc(l.x0 + 0.1, l.rows[k] - 0.45, l.x1 - 0.1, l.rows[k + 1] + 0.45, Cc('#bb9e70'), 0.55);
-    for (const ya of [(l.rows[1] + l.rows[2]) / 2, (l.rows[3] + l.rows[4]) / 2]) rc(l.x0 + 0.1, ya - 0.28, l.x1 - 0.1, ya + 0.28, Cc('#a98b5e'), 0.5);   // the drive aisles
-    for (let k = 0; k < 220; k++) { const x = l.x0 + 0.1 + hash01(k * 3 + 71) * (l.x1 - l.x0 - 0.2); const y = l.y0 + 0.1 + hash01(k * 5 + 73) * (l.y1 - l.y0 - 0.2); const s2 = 0.05 + 0.06 * hash01(k * 7 + 5); rc(x, y, x + s2, y + s2, hash01(k + 9) > 0.5 ? Cc('#e4d3b0') : Cc('#8a6d45'), 0.6); }
-    rc(l.x1, -17.4, l.x1 + 0.9, -16.5, Cc('#c6aa7c')); rc(l.x0 - 0.9, -23.4, l.x0, -22.6, Cc('#c6aa7c')); rc(l.x0 - 1.2, l.y1 - 0.9, l.x0, l.y1, Cc('#c6aa7c'));   // spurs to the lanes
-    poly(rectPts(l.x0, l.y0, l.x1, l.y1), null, Cc('#7c5e36'), 1.6);
-    // the apron in front of the co-op (concrete) + a footpath from it
-    rc(B.coop.x0 - 0.5, B.coop.y1, B.coop.x1 + 1.6, B.road.y0, Cc('#d2cdc0')); rc(B.coop.x0 - 0.5, B.coop.y1 + 0.55, B.coop.x1 + 1.6, B.coop.y1 + 0.6, Cc('#b7b2a4'), 0.7);
+    rc(l.x0, l.y0, l.x1, l.y1, Cc('#c9c3b4')); poly(rectPts(l.x0, l.y0, l.x1, l.y1), null, Cc('#8c8576'), 1.2);   // small car strip in front of the old ward
+    rc(B.ward.x0 - 0.6, B.ward.y1, B.ward.x1 + 0.6, l.y0, Cc('#d2cdc0')); rc(B.ward.x0 - 1.0, B.ward.y0 - 0.5, B.ward.x1 + 1.0, B.ward.y1 + 0.1, Cc('#d9e8c8'), 0.6);   // forecourt + lawn round the ward
+    rc(B.dorm.x0 - 0.5, B.dorm.y1, B.dorm.x1 + 0.5, B.road.y0, Cc('#d2cdc0'));   // dorm forecourt
+    rc(B.coop.x0 - 0.3, B.coop.y1, B.coop.x1 + 1.7, B.coop.y1 + 1.2, Cc('#d2cdc0'));   // concrete apron of the co-op
     // vegetable plots: dark soil with long beds (alternating crop colours), a path between them
     for (const q of B.plots) {
       rc(q.x0, q.y0, q.x1, q.y1, Cc('#7d5f43')); const along = q.x1 - q.x0 >= q.y1 - q.y0; const n = Math.floor(((along ? q.y1 - q.y0 : q.x1 - q.x0) - 0.1) / 0.34);
@@ -1274,7 +1270,7 @@ export function mountSiteFloor(host, opts = {}) {
       box(coop.x1 - 1.0, coop.y1 + 0.45, 1.1, 0.8, 0.8, Cc('#e8e1cf')); box(coop.x1 - 1.0, coop.y1 + 0.45, 1.24, 0.94, 0.08, Cc('#8c4a2b'), 0.8); faceY(coop.x1 - 1.45, coop.x1 - 0.55, coop.y1 + 0.852, 0.2, 0.6, GL);   // office
     } });
     for (const sx of [coop.x1 + 0.6, coop.x1 + 1.35]) items.push({ d: sx + coop.y1 + 0.6, f: () => { box(sx, coop.y1 - 0.5, 0.52, 0.52, 1.6, Cc('#dde3ea')); box(sx, coop.y1 - 0.5, 0.56, 0.56, 0.06, Cc('#94a3b8'), 1.6); box(sx, coop.y1 - 0.5, 0.2, 0.2, 0.18, Cc('#64748b'), 1.66); for (let z = 0.3; z < 1.5; z += 0.45) box(sx, coop.y1 - 0.5, 0.54, 0.54, 0.03, Cc('#94a3b8'), z); } });   // milk silos
-    items.push({ d: coop.x0 + 4.0 + B.road.y0 + 0.5, f: () => { const x = coop.x0 + 3.6; const y = B.road.y0 + 0.5; box(x, y, 1.9, 0.5, 0.2, '#1f2937'); box(x - 0.2, y, 1.3, 0.46, 0.5, '#f5f7fa', 0.2); box(x + 0.8, y, 0.45, 0.46, 0.38, '#2563eb', 0.14); faceY(x + 0.66, x + 0.9, y + 0.231, 0.38, 0.5, '#a9c9e2'); for (const dx of [-0.7, -0.2, 0.7]) for (const dy of [-0.26, 0.26]) box(x + dx, y + dy, 0.18, 0.05, 0.18, '#0f172a'); signY(x - 0.7, y + 0.241, 0.3, 1.0, 0.16, '#0f766e', [['นมสด', 0.1, 0.09]]); } });   // milk tanker
+    items.push({ d: coop.x0 + 4.0 + coop.y1 + 0.7, f: () => { const x = coop.x0 + 3.0; const y = coop.y1 + 0.7; box(x, y, 1.9, 0.5, 0.2, '#1f2937'); box(x - 0.2, y, 1.3, 0.46, 0.5, '#f5f7fa', 0.2); box(x + 0.8, y, 0.45, 0.46, 0.38, '#2563eb', 0.14); faceY(x + 0.66, x + 0.9, y + 0.231, 0.38, 0.5, '#a9c9e2'); for (const dx of [-0.7, -0.2, 0.7]) for (const dy of [-0.26, 0.26]) box(x + dx, y + dy, 0.18, 0.05, 0.18, '#0f172a'); signY(x - 0.7, y + 0.241, 0.3, 1.0, 0.16, '#0f766e', [['นมสด', 0.1, 0.09]]); } });   // milk tanker
     // tin-roofed sheds
     for (const q of B.sheds) items.push({ d: q.x1 + q.y1 + 0.1, f: () => {
       const cx = (q.x0 + q.x1) / 2; const cy = (q.y0 + q.y1) / 2; box(cx, cy, q.x1 - q.x0, q.y1 - q.y0, q.h, Cc('#e5dfd0')); faceY(q.x0 + 0.15, q.x0 + 0.5, q.y1 + 0.006, 0.08, 0.34, Cc('#6b4423')); faceY(q.x1 - 0.55, q.x1 - 0.2, q.y1 + 0.006, 0.2, 0.42, GL);
@@ -1286,10 +1282,39 @@ export function mountSiteFloor(host, opts = {}) {
     items.push({ d: 7.0 - 13.6 + 0.4, f: () => { const x = 6.9; const y = -13.7; box(x, y, 0.62, 0.5, 0.36, Cc('#b88a5a')); box(x, y, 0.8, 0.68, 0.1, Cc('#e2c48a'), 0.36); box(x, y, 0.5, 0.4, 0.1, Cc('#d9b676'), 0.46); box(x - 0.55, y + 0.1, 0.22, 0.22, 0.3, '#2563eb'); box(x - 0.85, y + 0.1, 0.22, 0.22, 0.3, '#2563eb'); } });
     // the wire fence round the back and the west edge (posts + two wires)
     const F = B.fence; const POST = Cc('#8b8f97'); const WIRE = Cc('#c7ccd3');
-    for (let x = F.x0; x <= F.x1 + 0.01; x += 1.2) items.push({ d: x + F.y0, f: () => { box(x, F.y0, 0.05, 0.05, 0.42, POST); if (x < F.x1 - 0.01) { faceY(x, x + 1.2, F.y0 + 0.01, 0.12, 0.135, WIRE); faceY(x, x + 1.2, F.y0 + 0.01, 0.3, 0.315, WIRE); } } });
+    for (let x = F.x0; x <= F.x1 + 0.01; x += 1.2) if (x < B.exit.x0 - 0.1 || x > B.exit.x1 + 0.1) items.push({ d: x + F.y0, f: () => { box(x, F.y0, 0.05, 0.05, 0.42, POST); if (x < F.x1 - 0.01) { faceY(x, x + 1.2, F.y0 + 0.01, 0.12, 0.135, WIRE); faceY(x, x + 1.2, F.y0 + 0.01, 0.3, 0.315, WIRE); } } });
     for (let y = F.y0 + 1.2; y <= F.y1 + 0.01; y += 1.2) items.push({ d: F.x0 + y, f: () => { box(F.x0, y, 0.05, 0.05, 0.42, POST); faceX(F.x0 + 0.01, y - 1.2, y, 0.12, 0.135, WIRE); faceX(F.x0 + 0.01, y - 1.2, y, 0.3, 0.315, WIRE); } });
     // lamp posts in the overflow car park
-    for (const [x, y] of [[B.lot.x0 + 0.2, -18.4], [(B.lot.x0 + B.lot.x1) / 2, -18.4], [B.lot.x1 - 0.2, -18.4]]) items.push({ d: x + y + 0.02, f: () => lamp(x, y) });
+    for (const [x, y] of [[B.lot.x0 + 0.2, -16.4], [B.lot.x1 - 0.2, -16.4]]) items.push({ d: x + y + 0.02, f: () => lamp(x, y) });
+    // OLD CHILDREN'S WARD (the red-roofed old building of the satellite view): weathered cream walls, three storeys of windows + AC units, a porch, a red-brown hip roof
+    const W = B.ward;
+    items.push({ d: W.x1 + W.y1 + 0.1, f: () => {
+      const cx = (W.x0 + W.x1) / 2; const cy = (W.y0 + W.y1) / 2; box(cx, cy, W.x1 - W.x0, W.y1 - W.y0, W.h, Cc('#e6d8b8'));
+      for (let l = 0; l < 3; l++) { box(cx, cy, W.x1 - W.x0 + 0.05, W.y1 - W.y0 + 0.05, 0.05, Cc('#b9a98a'), l * 0.62 + 0.58); for (let x = W.x0 + 0.35; x < W.x1 - 0.5; x += 0.62) { faceY(x, x + 0.34, W.y1 + 0.006, l * 0.62 + 0.18, l * 0.62 + 0.46, GL); if ((x * 10 | 0) % 3 === 0) box(x + 0.5, W.y1 + 0.07, 0.16, 0.1, 0.1, '#e5e7eb', l * 0.62 + 0.2); } for (let y = W.y0 + 0.35; y < W.y1 - 0.4; y += 0.62) faceX(W.x1 + 0.006, y, y + 0.34, l * 0.62 + 0.18, l * 0.62 + 0.46, GL); }
+      box(cx, W.y1 + 0.35, 2.2, 0.7, 0.55, Cc('#e0cfa8')); box(cx, W.y1 + 0.35, 2.5, 0.9, 0.08, Cc('#8c3b2a'), 0.55); faceY(cx - 0.4, cx + 0.4, W.y1 + 0.706, 0.05, 0.42, Cc('#6b4423'));
+      const r = 1.6; const zb = Z(W.h); const zt = Z(W.h + 0.7); const x0 = W.x0 - 0.2; const x1 = W.x1 + 0.2; const y0 = W.y0 - 0.2; const y1 = W.y1 + 0.2; const RC = Cc('#8c3b2a');
+      poly([P(x0, y0, zb), P(x1, y0, zb), P(x1 - r, cy, zt), P(x0 + r, cy, zt)], shade(RC, 0.8)); poly([P(x0, y1, zb), P(x1, y1, zb), P(x1 - r, cy, zt), P(x0 + r, cy, zt)], shade(RC, 1.08)); poly([P(x1, y1, zb), P(x1, y0, zb), P(x1 - r, cy, zt)], shade(RC, 0.72));
+      signY(cx - 1.4, W.y1 + 0.02, W.h - 0.35, 2.8, 0.26, '#0f766e', [[W.name, 0.12, 0.13]]);
+    } });
+    // DORMITORY at the very back: a long four-storey block, balconies, a flat roof with water tanks
+    const Dm = B.dorm;
+    items.push({ d: Dm.x1 + Dm.y1 + 0.1, f: () => {
+      const cx = (Dm.x0 + Dm.x1) / 2; const cy = (Dm.y0 + Dm.y1) / 2; box(cx, cy, Dm.x1 - Dm.x0, Dm.y1 - Dm.y0, Dm.h, Cc('#efe3cf'));
+      for (let l = 0; l < 4; l++) { box(cx, Dm.y1 + 0.1, Dm.x1 - Dm.x0, 0.2, 0.05, Cc('#bda98a'), l * 0.62 + 0.02); for (let x = Dm.x0 + 0.3; x < Dm.x1 - 0.5; x += 0.55) faceY(x, x + 0.3, Dm.y1 + 0.21, l * 0.62 + 0.14, l * 0.62 + 0.46, hash01(x * 7 + l) > 0.5 ? GL : Cc('#6b8aa6')); for (let y = Dm.y0 + 0.3; y < Dm.y1 - 0.4; y += 0.55) faceX(Dm.x1 + 0.006, y, y + 0.3, l * 0.62 + 0.14, l * 0.62 + 0.46, GL); }
+      box(cx, cy, Dm.x1 - Dm.x0 + 0.1, Dm.y1 - Dm.y0 + 0.1, 0.07, Cc('#c7b79a'), Dm.h); box(Dm.x0 + 2.0, cy, 0.5, 0.5, 0.5, '#e5e7eb', Dm.h + 0.07); box(Dm.x0 + 3.0, cy, 0.5, 0.5, 0.5, '#e5e7eb', Dm.h + 0.07);
+      signY(Dm.x0 + 4.2, Dm.y1 + 0.24, Dm.h - 0.3, 1.6, 0.24, '#7c3aed', [[Dm.name, 0.13, 0.12]]);
+    } });
+    // BACK EXIT with a boom barrier: guard booth + red-white arm that lifts now and then, a sign
+    { const E = B.exit; const cx = (E.x0 + E.x1) / 2;
+      items.push({ d: E.x1 + E.y + 0.5, f: () => {
+        const up = reduced ? 0 : Math.sqrt(Math.max(0, Math.sin(now / 3800))); box(E.x1 + 0.35, E.y, 0.5, 0.5, 0.6, Cc('#d9c9a3')); box(E.x1 + 0.35, E.y, 0.62, 0.62, 0.07, Cc('#8c4a2b'), 0.6); faceY(E.x1 + 0.15, E.x1 + 0.55, E.y + 0.252, 0.25, 0.5, GL); box(E.x0 - 0.1, E.y, 0.1, 0.1, 0.34, '#64748b');
+        const a = P(E.x0 - 0.1, E.y, Z(0.3)); const b = P(E.x1 - 0.1, E.y - 0.9 * up, Z(0.3 + 0.9 * up)); ctx.save(); ctx.lineCap = 'butt'; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = Math.max(2.5, tw * 0.05); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.strokeStyle = '#dc2626'; ctx.setLineDash([tw * 0.12, tw * 0.12]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore();
+        signY(E.x1 - 0.9, E.y + 0.26, 0.38, 0.8, 0.2, '#0f766e', [['ทางออกหลัง', 0.08, 0.07]]);
+      } });
+      const [ex, ey] = P(cx, E.y, Z(0.9)); labels.push({ x: ex, y: ey, text: '🚧 ทางออกด้านหลัง (ไม้กั้น)', col: '#b91c1c', sc: 0.6 });
+    }
+    { const [lx, ly] = P((W.x0 + W.x1) / 2, W.y1 + 0.3, Z(W.h + 1.0)); labels.push({ x: lx, y: ly, text: '🧒 วอร์ดเด็ก (ตึกเก่า)', col: '#be123c', sc: 0.7 }); const [dx2, dy2] = P((Dm.x0 + Dm.x1) / 2, Dm.y1, Z(Dm.h + 0.8)); labels.push({ x: dx2, y: dy2, text: '🏘 หอพัก', col: '#6d28d9', sc: 0.7 }); }
+
     // the Thai-style pavilion (ศาลา) on the lawn that took the motorcycle parking's old place, and the red "ทางออก ห้ามเข้า" stands on the exit driveway (street-view photos)
     items.push({ d: 14.0 + 10.3 + 0.2, f: () => {
       const x0 = 12.2; const x1 = 14.0; const y0 = 9.3; const y1 = 10.3; const cx = (x0 + x1) / 2; const cy = (y0 + y1) / 2;
@@ -1299,7 +1324,7 @@ export function mountSiteFloor(host, opts = {}) {
     } });
     for (const [x, y] of [[10.5, 9.8], [15.3, 9.6], [11.3, 10.2]]) items.push({ d: x + y, f: () => treeS(x, y, 0.8) });
     for (const x of [8.3, 9.25]) items.push({ d: x + 12.1 + 0.3, f: () => { box(x, 12.1, 0.05, 0.05, 0.4, '#64748b'); signY(x - 0.3, 12.13, 0.3, 0.6, 0.26, '#dc2626', [['ทางออก', 0.09, 0.08], ['ห้ามเข้า', 0.09, 0.19]]); box(x + 0.05, 12.35, 0.1, 0.1, 0.26, '#f97316'); } });
-    const [lx, ly] = P((B.lot.x0 + B.lot.x1) / 2, B.lot.y1 - 0.4, 0); labels.push({ x: lx, y: ly, text: '🅿 ที่จอดรถลูกรัง (หลัง รพ.)', col: '#92400e', sc: 0.7 });
+    { const [lx, ly] = P((B.lot.x0 + B.lot.x1) / 2, B.lot.y1 - 0.3, 0); labels.push({ x: lx, y: ly, text: '🅿 ที่จอดรถ (หลัง รพ.)', col: '#475569', sc: 0.6 }); }
     const [cx3, cy3] = P((coop.x0 + coop.x1) / 2, coop.y1 + 0.2, Z(coop.h + 0.9)); labels.push({ x: cx3, y: cy3, text: '🥛 สหกรณ์โคนมแม่โจ้', col: '#0f766e', sc: 0.7 });
     const [px3, py3] = P(B.plots[0].x0 + 3.0, (B.plots[0].y0 + B.plots[0].y1) / 2, 0); labels.push({ x: px3, y: py3, text: '🥬 แปลงผัก', col: '#15803d', sc: 0.6 });
     const [wx3, wy3] = P(B.ponds[0].c[0], B.ponds[0].c[1], 0); labels.push({ x: wx3, y: wy3, text: '💧 บ่อน้ำ', col: '#0e7490', sc: 0.6 });
