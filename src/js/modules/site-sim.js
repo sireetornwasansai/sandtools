@@ -771,7 +771,7 @@ export function mountSiteFloor(host, opts = {}) {
     };
     wing(b.x0, ax - hwC, false, 'อาคารผู้ป่วยนอก', 'OUTPATIENT DEPARTMENT', '#7a4bc4'); wing(ax + hwC, b.x1, true, 'OPD', 'แผนกผู้ป่วยนอก', '#0f766e');
   }
-  const LAWNS = [[0.2, -15.8, 11.6, 4.2], [14.8, -15.8, 26.5, 4.3], [15.2, 9.5, 26.5, 12.2], [0.2, 9.0, 5.0, 12.2]];   // grass of the campus (x0, y0, x1, y1)
+  const LAWNS = [[0.2, -28.2, 11.6, 4.2], [14.8, -28.2, 26.5, 4.3], [15.2, 9.5, 26.5, 12.2], [0.2, 9.0, 5.0, 12.2]];   // grass of the campus (x0, y0, x1, y1)
   // ---------- hospital campus: ground, roads, traffic, parking ----------
   /** A prism over a world polygon (any winding) · only the faces turned to the viewer are drawn · `top` overrides the roof colour. */
   const qs = (c, f) => wsh(c, Math.round(f * 50) / 50);
@@ -839,7 +839,8 @@ export function mountSiteFloor(host, opts = {}) {
       for (const [x, y, ang, k] of [[bo.x0 + 2.7, bo.y0 - 0.65, 0.12, 1], [bo.x0 + 3.8, bo.y0 - 1.1, -0.18, 2], [bo.x1 - 1.2, bo.y0 - 0.8, 0.22, 3]]) parked.push({ x, y, ang, v: { kind: k === 3 ? 'van' : 'car', col: cc(k), lit: false } }); }
     parked.push({ x: 5.6, y: 6.55, ang: 0.05, v: { kind: 'van', col: '#8b8f96', lit: false } });
     for (const [x, y, ang, k] of [[1.5, 11.95, 0.1, 4], [3.2, 12.0, -0.12, 5], [5.0, 11.9, 0.08, 6]]) parked.push({ x, y, ang, v: { kind: k === 6 ? 'van' : 'car', col: CAR_COLS[Math.floor(hash01(k * 31 + 7) * CAR_COLS.length)], lit: false } });   // shoppers' cars on the bare ground in front of the market   // the pickup beside the co-op market (after the street-view photo)
-    const bikes = []; { const b = L.bikes; let n2 = 0; for (const [yc, ang] of [[b.y0 + 0.4, Math.PI / 2], [b.y1 - 0.4, -Math.PI / 2]]) for (let x = b.x0 + 0.35; x < b.x1 - 0.2; x += 0.3) { n2 += 1; if (hash01(n2 * 11 + 5) > 0.62) continue; bikes.push({ x, y: yc, ang, col: CAR_COLS[Math.floor(hash01(n2 * 17) * CAR_COLS.length)] }); } }
+    { const lot = L.back.lot; let n5 = 0; lot.rows.forEach((ry, ri) => { const dens = [0.2, 0.3, 0.45, 0.55, 0.8, 0.86][ri] || 0.5; for (let x = lot.x0 + 0.55; x < lot.x1 - 0.4; x += 0.66) { n5 += 1; if (hash01(n5 * 17 + 9) > dens) continue; parked.push({ x: x + (hash01(n5 * 3) - 0.5) * 0.06, y: ry + (hash01(n5 * 5) - 0.5) * 0.08, ang: (ri % 2 ? -1 : 1) * Math.PI / 2 + (hash01(n5 * 7) - 0.5) * 0.08, v: { kind: hash01(n5 * 11) > 0.84 ? 'van' : 'car', col: CAR_COLS[Math.floor(hash01(n5 * 13) * CAR_COLS.length)], lit: false } }); } }); }   // the overflow car park behind the hospital: crowded near the buildings, thin at the back
+    const bikes = []; { const b = L.bikes; let n2 = 0; for (const [yc, ang, xo] of [[b.y0 + 0.27, Math.PI / 2, 0], [b.y1 - 0.2, -Math.PI / 2, 0.14]]) for (let x = b.x0 + 0.22 + xo; x < b.x1 - 0.12; x += 0.28) { n2 += 1; if (hash01(n2 * 11 + 5) > 0.9) continue; bikes.push({ x, y: yc, ang, col: CAR_COLS[Math.floor(hash01(n2 * 17) * CAR_COLS.length)] }); } }   // motorcycles packed in two rows (staggered) right behind the hospital name wall
     { const g = L.gravel; let n4 = 0; for (const [cx, ang] of [[g.x0 + 0.95, 0], [g.x1 - 0.95, Math.PI]]) for (let y = g.y0 + 0.6; y < g.y1 - 0.4; y += 0.72) { n4 += 1; if (hash01(n4 * 13 + 41) > 0.52) continue; parked.push({ x: cx, y, ang, v: { kind: hash01(n4 * 5) > 0.75 ? 'van' : 'car', col: CAR_COLS[Math.floor(hash01(n4 * 29) * CAR_COLS.length)], lit: false } }); } }   // cars on the gravel car park (two rows facing a wide aisle)
     { const sp = L.sidePark; let n3 = 0; for (let y = sp.y0 + 0.35; y < sp.y1 - 0.2; y += 0.7) { n3 += 1; if (hash01(n3 * 19 + 3) > 0.7) continue; parked.push({ x: (sp.x0 + sp.x1) / 2, y, ang: 0, v: { kind: 'car', col: CAR_COLS[Math.floor(hash01(n3 * 23) * CAR_COLS.length)], lit: false } }); } }   // cars parked along the road beside the emergency building
     const nd = (x) => L.aprons.some((a) => x > a.x0 - 0.6 && x < a.x1 + 0.6) || (x > L.sign.x0 - 0.8 && x < L.sign.x0 + L.sign.w + 0.8);   // no lamp / tree in front of the two staff driveways
@@ -895,6 +896,7 @@ export function mountSiteFloor(host, opts = {}) {
     // paving of the whole campus, the lawns, the avenue to the main entrance and the paths to the emergency building
     rc(0.15, Y0 + 0.15, camp.x1 - 0.1, f0 - wk, pal.walk);
     for (const [x0, y0, x1, y1] of LAWNS) rc(x0, y0, x1, y1, pal.grass); rc(L.island[0], L.island[1], L.island[2], L.island[3], pal.grass);
+    rearGround();
     { const C = L.corr; const hw = C.hw + 0.1; rc(C.ax - hw, C.yE, C.ax + hw, C.yS, pal.corr, 0.95); rc(C.xL, C.yj - hw, C.xR, C.yj + hw, pal.corr, 0.95); rc(C.ax - hw, C.yj2 - hw, C.xR2, C.yj2 + hw, pal.corr, 0.95); }   // the ground storey of the two-storey connecting walkway
     {   // the central connecting walkway (ทางเชื่อมกลาง): front gate → back of the campus, with the service lanes leaving it to the east, the covered links to the towers and the ground of the construction site
       const sp = L.avenue; const yBack = -L.world.D + 0.55; const dash = (x0, x1, y) => { ctx.save(); ctx.strokeStyle = pal.roadLine; ctx.globalAlpha = 0.7; ctx.lineWidth = Math.max(1, tw * 0.02); ctx.setLineDash([tw * 0.12, tw * 0.1]); const a2 = P(x0, y); const b2 = P(x1, y); ctx.beginPath(); ctx.moveTo(a2[0], a2[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); ctx.restore(); };
@@ -916,7 +918,8 @@ export function mountSiteFloor(host, opts = {}) {
       ctx.globalAlpha = 1;
     }
     rc(0.15, 4.3, 8.0, 12.6, Cc('#d9c9a4'), 0.98); for (const [y, a] of [[6.6, 0.28], [8.1, 0.22], [9.35, 0.22], [11.25, 0.26]]) rc(0.4, y, 7.8, y + 0.18, Cc('#bfae88'), a); rc(3.3, 4.4, 3.45, 12.4, Cc('#bfae88'), 0.16);   // the co-op plot: bare ground from the lawn to the front pavement and to the road beside the emergency building (after the street-view photos)
-    { const b = L.bikes; rc(b.x0, b.y0, b.x1, b.y1, pal.lot); poly(rectPts(b.x0, b.y0, b.x1, b.y1), null, pal.lotLine, 1); ctx.save(); ctx.strokeStyle = pal.lotLine; ctx.lineWidth = Math.max(1, tw * 0.014); ctx.beginPath(); for (const [ya, yb] of [[b.y0 + 0.1, b.y0 + 0.65], [b.y1 - 0.65, b.y1 - 0.1]]) for (let x = b.x0 + 0.2; x <= b.x1 - 0.15; x += 0.3) { const a = P(x, ya); const c = P(x, yb); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); } ctx.stroke(); ctx.restore(); }   // motorcycle bays
+    rc(10.0, 8.9, 16.0, 10.75, pal.grass); rc(10.0, 10.62, 16.0, 10.75, pal.curb);   // the lawn where the motorcycle parking used to be (the pavilion stands on it)
+    { const b = L.bikes; rc(b.x0 - 0.05, b.y0 - 0.06, b.x1 + 0.05, b.y1 + 0.03, pal.lot); poly(rectPts(b.x0 - 0.05, b.y0 - 0.06, b.x1 + 0.05, b.y1 + 0.03), null, pal.lotLine, 1); ctx.save(); ctx.strokeStyle = pal.lotLine; ctx.lineWidth = Math.max(1, tw * 0.012); ctx.beginPath(); for (let x = b.x0 + 0.08; x <= b.x1 - 0.04; x += 0.28) { const a = P(x, b.y0 + 0.02); const c = P(x, b.y1 - 0.02); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); } ctx.stroke(); ctx.restore(); }   // motorcycle bays
     { const b = L.sidePark; rc(b.x0, b.y0, b.x1, b.y1, pal.lot); poly(rectPts(b.x0, b.y0, b.x1, b.y1), null, pal.lotLine, 1); ctx.save(); ctx.strokeStyle = pal.lotLine; ctx.lineWidth = Math.max(1, tw * 0.014); ctx.beginPath(); for (let y = b.y0; y <= b.y1 + 0.01; y += 0.7) { const a = P(b.x0, y); const c = P(b.x1, y); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); } ctx.stroke(); ctx.restore(); }   // parking beside the road
     { const bo = L.bld.main; rc(bo.x0 + 2.0, bo.y0 - 1.6, bo.x1, bo.y0 - 0.1, Cc('#d2c19b'), 0.55); rc(bo.x0 + 2.4, bo.y0 - 1.0, bo.x1 - 0.4, bo.y0 - 0.85, Cc('#b7a47a'), 0.25); }   // bare ground behind the outpatient building (informal parking)
     // car parks (the one beside the emergency building has the ambulance bay with red hatching)
@@ -1023,7 +1026,7 @@ export function mountSiteFloor(host, opts = {}) {
   const TREES0 = [[1.6, 3.7], [3.4, 2.2], [2.2, 0.4], [4.2, -1.4], [1.8, -3.2], [4.6, -4.6], [2.4, -5.8], [7.6, 3.4], [9.8, 3.9], [10.5, 1.6], [8.0, 0.6], [10.2, -0.8], [7.0, -1.2],
     [1.0, 9.4], [6.6, 10.9], [9.4, 10.9], [16.2, 11.2], [18.2, 11.6], [20.4, 10.4], [22.6, 11.4], [24.6, 10.6], [21.8, 9.6], [22.8, 1.8], [24.2, 0.6], [22.6, -0.8], [24.4, 2.6],
     [17.0, -15.5], [19.5, -15.6], [22.6, -14.6], [24.0, -12.8], [23.8, -15.4], [11.0, -13.0], [9.0, -12.2], [11.2, -15.2]];
-  const TREES = TREES0.filter(([x, y]) => !(x > 0.4 && x < 8.0 && y > -12.0 && y < 1.8) && !(x > 24.3 && x < 26.8 && y > -11.6 && y < 12.6)                                    // hospital road, right
+  const TREES = TREES0.filter(([x, y]) => y > -13.9 && !(x > 0.4 && x < 8.0 && y > -12.0 && y < 1.8) && !(x > 24.3 && x < 26.8 && y > -11.6 && y < 12.6)                                    // hospital road, right
     && !(x > 7.6 && x < 17.8 && y > -13.8 && y < 8.8) && !(x > 7.6 && x < 10.0 && y > -13.8 && y < 12.6)                    // emergency building, car park in front, construction site, ring road, road beside the building
     && !(x > 7.8 && x < 24.4 && y > 8.8 && y < 12.6) && !(x > 6.4 && x < 8.4 && y > 4.2 && y < 8.9)                      // front road · long road in front of the outpatient building · motorcycle parking
     && !(x > 16.8 && x < 24.8 && y > 3.2 && y < 8.8) && !(x > 16.8 && x < 19.2 && y > -12.2 && y < 4.2)                    // outpatient building · connecting walkway
@@ -1058,7 +1061,8 @@ export function mountSiteFloor(host, opts = {}) {
   function bikeParking(items, C) {
     const b = HL.bikes; const ROOF = Cc('#cbd5e1'); const POST = Cc('#64748b');
     for (const q of C.bikes) items.push({ d: q.x + q.y + 0.03, f: () => bikeBike(q.x, q.y, q.col) });
-    items.push({ d: b.x1 + b.y1 + 0.5, f: () => { for (const x of [b.x0 + 0.1, (b.x0 + b.x1) / 2, b.x1 - 0.1]) for (const y of [b.y0 + 0.1, b.y1 - 0.1]) box(x, y, 0.07, 0.07, 0.62, POST); ctx.globalAlpha = 0.5; box((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, b.x1 - b.x0 + 0.2, b.y1 - b.y0 + 0.2, 0.05, ROOF, 0.62); ctx.globalAlpha = 1; signY(b.x0 + 0.4, b.y1 + 0.13, 0.5, 2.6, 0.3, '#0f766e', [['ที่จอดรถจักรยานยนต์', 0.15, 0.15]]); } });
+    items.push({ d: b.x1 + b.y1 + 0.5, f: () => { for (const x of [b.x0 + 0.1, (b.x0 + b.x1) / 2, b.x1 - 0.1]) for (const y of [b.y0 + 0.1, b.y1 - 0.1]) box(x, y, 0.07, 0.07, 0.62, POST); ctx.globalAlpha = 0.5; box((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, b.x1 - b.x0 + 0.2, b.y1 - b.y0 + 0.2, 0.05, ROOF, 0.62); ctx.globalAlpha = 1; } });
+    items.push({ d: b.x1 + b.y0 - 0.05, f: () => { const R = Cc('#f1ece0'); for (let x = b.x0; x <= b.x1 + 0.01; x += 0.8) box(x, b.y0 - 0.1, 0.05, 0.05, 0.3, R); faceY(b.x0, b.x1, b.y0 - 0.1, 0.17, 0.21, R); faceY(b.x0, b.x1, b.y0 - 0.1, 0.07, 0.1, R); } });   // low white rail between the motorcycles and the lane (street-view photo)
   }
   /** Raised "turtle-back" entrance (หลังเต่า): a concrete table in front of the door, a ramp down to the drive with yellow marking stripes, red-and-white kerbs on both sides — as in the photo of the emergency entrance. */
   function humpRamp(r) {
@@ -1175,7 +1179,7 @@ export function mountSiteFloor(host, opts = {}) {
   /** The name wall at the front gate (white wall, dark bands, ministry emblem): "โรงพยาบาลสันทราย · Sansai Hospital". */
   function signWall(items) {
     const x0 = HL.sign.x0; const w = HL.sign.w; const y = HL.sign.y; const WH = 1.4; const WALL = Cc('#efece4');
-    items.push({ d: x0 + w + y + 0.05, f: () => {
+    items.push({ d: x0 + w + y + 0.9, f: () => {
       box(x0 + w / 2, y, w, 0.24, WH, WALL); box(x0 + w / 2, y, w + 0.08, 0.28, 0.05, Cc('#cfcabd'), WH);   // wall + coping
       const fy = y + 0.122; faceY(x0, x0 + w, fy, 0, WH, WALL);
       wallY(x0, fy + 0.004, WH, (u) => {   // everything is laid out INSIDE the wall width w (emblem on the left, name on the right), so nothing is cut off or drawn over the neighbours
@@ -1190,7 +1194,7 @@ export function mountSiteFloor(host, opts = {}) {
         f = 0.15 * u; ctx.font = `700 ${f}px ${font}`; const we = ctx.measureText('Sansai Hospital').width; if (we > mx) { f *= mx / we; ctx.font = `700 ${f}px ${font}`; } ctx.fillText('Sansai Hospital', tx, 1.08 * u);
       });
     } });
-    items.push({ d: x0 + w + y + 0.4, f: () => { box(x0 + w / 2, y + 0.38, w + 0.1, 0.34, 0.16, Cc('#b9855f')); box(x0 + w / 2, y + 0.38, w - 0.06, 0.26, 0.1, Cc('#2f8f4e'), 0.16); for (const k of [0.45, 1.15, 1.85]) box(x0 + k, y + 0.28, 0.1, 0.08, 0.06, '#fde68a', 0.1); } });   // planter with hedge + ground spotlights
+    items.push({ d: x0 + w + y + 1.2, f: () => { box(x0 + w / 2, y + 0.38, w + 0.1, 0.34, 0.16, Cc('#b9855f')); box(x0 + w / 2, y + 0.38, w - 0.06, 0.26, 0.1, Cc('#2f8f4e'), 0.16); for (const k of [0.45, 1.15, 1.85]) box(x0 + k, y + 0.28, 0.1, 0.08, 0.06, '#fde68a', 0.1); } });   // planter with hedge + ground spotlights
   }
   // ---------- rear buildings: three tall hospital blocks behind the front tiers (after the street-view photo) ----------
   function highrise(x0, y0, x1, y1, fl, fh, wall, trim, kind, door = true) {
@@ -1232,54 +1236,175 @@ export function mountSiteFloor(host, opts = {}) {
     } });
     items.push({ d: x - 0.75 + g1 + 0.5 + 0.6, f: () => { box(x - 0.75, g1 + 0.5, 0.46, 0.5, 0.62, Cc('#f3ead2')); box(x - 0.75, g1 + 0.5, 0.54, 0.58, 0.07, Cc('#0f766e'), 0.62); faceX(x - 0.75 + 0.232, g1 + 0.32, g1 + 0.68, 0.28, 0.5, Cc('#a9c9e2')); } });
   }
+  // ---------- the BACK of the hospital (after the satellite view): service road, overflow car park (bare earth, full of cars at the front), the dairy co-op, ponds, vegetable plots, tin sheds, a grove, a wire fence ----------
+  function pondPts(q, grow = 0) { const pts = []; for (let k = 0; k < 28; k++) { const th = (k / 28) * Math.PI * 2; const w = 1 + 0.13 * Math.sin(3 * th + q.k * 1.7) + 0.08 * Math.sin(5 * th + q.k); pts.push([q.c[0] + (q.rx + grow) * w * Math.cos(th), q.c[1] + (q.ry + grow) * w * Math.sin(th)]); } return pts; }
+  function rearGround() {
+    const B = HL.back; const rc = (x0, y0, x1, y1, col, a = 1) => { ctx.globalAlpha = a; poly(rectPts(x0, y0, x1, y1), col); ctx.globalAlpha = 1; }; const l = B.lot;
+    // the overflow car park: pale red-brown bare earth, packed aisles, tyre tracks, speckles
+    rc(l.x0, l.y0, l.x1, l.y1, Cc('#c6aa7c')); for (let k = 0; k < l.rows.length; k += 2) rc(l.x0 + 0.1, l.rows[k] - 0.45, l.x1 - 0.1, l.rows[k + 1] + 0.45, Cc('#bb9e70'), 0.55);
+    for (const ya of [(l.rows[1] + l.rows[2]) / 2, (l.rows[3] + l.rows[4]) / 2]) rc(l.x0 + 0.1, ya - 0.28, l.x1 - 0.1, ya + 0.28, Cc('#a98b5e'), 0.5);   // the drive aisles
+    for (let k = 0; k < 220; k++) { const x = l.x0 + 0.1 + hash01(k * 3 + 71) * (l.x1 - l.x0 - 0.2); const y = l.y0 + 0.1 + hash01(k * 5 + 73) * (l.y1 - l.y0 - 0.2); const s2 = 0.05 + 0.06 * hash01(k * 7 + 5); rc(x, y, x + s2, y + s2, hash01(k + 9) > 0.5 ? Cc('#e4d3b0') : Cc('#8a6d45'), 0.6); }
+    rc(l.x1, -17.4, l.x1 + 0.9, -16.5, Cc('#c6aa7c')); rc(l.x0 - 0.9, -23.4, l.x0, -22.6, Cc('#c6aa7c')); rc(l.x0 - 1.2, l.y1 - 0.9, l.x0, l.y1, Cc('#c6aa7c'));   // spurs to the lanes
+    poly(rectPts(l.x0, l.y0, l.x1, l.y1), null, Cc('#7c5e36'), 1.6);
+    // the apron in front of the co-op (concrete) + a footpath from it
+    rc(B.coop.x0 - 0.5, B.coop.y1, B.coop.x1 + 1.6, B.road.y0, Cc('#d2cdc0')); rc(B.coop.x0 - 0.5, B.coop.y1 + 0.55, B.coop.x1 + 1.6, B.coop.y1 + 0.6, Cc('#b7b2a4'), 0.7);
+    // vegetable plots: dark soil with long beds (alternating crop colours), a path between them
+    for (const q of B.plots) {
+      rc(q.x0, q.y0, q.x1, q.y1, Cc('#7d5f43')); const along = q.x1 - q.x0 >= q.y1 - q.y0; const n = Math.floor(((along ? q.y1 - q.y0 : q.x1 - q.x0) - 0.1) / 0.34);
+      for (let k = 0; k < n; k++) { const o = 0.08 + k * 0.34; const crop = k % 3 === 0 ? Cc('#7fbf5a') : k % 3 === 1 ? Cc(q.col) : Cc('#3f8f3f'); if (along) rc(q.x0 + 0.08, q.y0 + o, q.x1 - 0.08, q.y0 + o + 0.22, crop, 0.95); else rc(q.x0 + o, q.y0 + 0.08, q.x0 + o + 0.22, q.y1 - 0.08, crop, 0.95); }
+      poly(rectPts(q.x0, q.y0, q.x1, q.y1), null, Cc('#5f4630'), 1);
+    }
+    // ponds: muddy bank, water, a light streak
+    for (const q of B.ponds) { poly(pondPts(q, 0.22).map(([x, y]) => P(x, y)), Cc('#8b7550')); poly(pondPts(q).map(([x, y]) => P(x, y)), Cc('#5f9cb0')); ctx.globalAlpha = 0.5; poly(pondPts({ ...q, rx: q.rx * 0.55, ry: q.ry * 0.5, c: [q.c[0] - q.rx * 0.15, q.c[1] - q.ry * 0.12] }).map(([x, y]) => P(x, y)), Cc('#86bfd0')); ctx.globalAlpha = 1; }
+  }
+  const treeS = (x, y, s) => { box(x, y, 0.13 * s, 0.13 * s, 0.4 * s, '#7c5a3a'); box(x, y, 0.74 * s, 0.74 * s, 0.5 * s, '#1f9a52', 0.38 * s); box(x, y, 0.5 * s, 0.5 * s, 0.4 * s, '#34c26f', 0.86 * s); if (s > 1.15) box(x, y, 0.28 * s, 0.28 * s, 0.26 * s, '#4ade80', 1.24 * s); };
+  function roofGable(x0, x1, y0, y1, z0, hr, col, colSide) {   // a gabled roof, ridge along x: back slope, front slope (seen), east gable end
+    const cy = (y0 + y1) / 2; const zb = Z(z0); const zt = Z(z0 + hr); poly([P(x0, y0, zb), P(x1, y0, zb), P(x1, cy, zt), P(x0, cy, zt)], shade(col, 0.82)); poly([P(x0, y1, zb), P(x1, y1, zb), P(x1, cy, zt), P(x0, cy, zt)], shade(col, 1.05)); poly([P(x1, y0, zb), P(x1, y1, zb), P(x1, cy, zt)], shade(colSide || col, 0.7));
+  }
+  function rearItems(items, labels, now) {
+    const B = HL.back; const coop = B.coop; const SH = Cc('#f0ede4'); const ROOF = Cc('#6f8fb0'); const GL = Cc('#9dbbd4');
+    // dairy co-op: long warehouse with a gabled blue roof, roller doors, an office block, two milk silos, a tanker lorry on the apron
+    items.push({ d: coop.x1 + coop.y1 + 0.2, f: () => {
+      const cx = (coop.x0 + coop.x1) / 2; const cy = (coop.y0 + coop.y1) / 2; const W = coop.x1 - coop.x0; const D = coop.y1 - coop.y0;
+      box(cx, cy, W, D, coop.h, SH); box(cx, cy, W + 0.06, D + 0.06, 0.06, Cc('#c9c4b6'), coop.h * 0.62);
+      for (let x = coop.x0 + 0.5; x < coop.x1 - 2.4; x += 1.45) { faceY(x, x + 1.0, coop.y1 + 0.006, 0, 0.82, Cc('#5f7d96')); for (let k = 0; k < 6; k++) faceY(x + 0.02, x + 0.98, coop.y1 + 0.008, k * 0.13 + 0.04, k * 0.13 + 0.06, Cc('#7d97ad')); }
+      for (let x = coop.x0 + 0.4; x < coop.x1 - 0.4; x += 0.8) faceY(x, x + 0.5, coop.y1 + 0.006, coop.h - 0.4, coop.h - 0.16, GL);
+      roofGable(coop.x0 - 0.12, coop.x1 + 0.12, coop.y0 - 0.2, coop.y1 + 0.2, coop.h, 0.5, ROOF, Cc('#a8b7c6'));
+      signY(coop.x0 + 0.9, coop.y1 + 0.02, coop.h - 0.1, 3.4, 0.22, '#0f766e', [[coop.name, 0.1, 0.11]]);
+      box(coop.x1 - 1.0, coop.y1 + 0.45, 1.1, 0.8, 0.8, Cc('#e8e1cf')); box(coop.x1 - 1.0, coop.y1 + 0.45, 1.24, 0.94, 0.08, Cc('#8c4a2b'), 0.8); faceY(coop.x1 - 1.45, coop.x1 - 0.55, coop.y1 + 0.852, 0.2, 0.6, GL);   // office
+    } });
+    for (const sx of [coop.x1 + 0.6, coop.x1 + 1.35]) items.push({ d: sx + coop.y1 + 0.6, f: () => { box(sx, coop.y1 - 0.5, 0.52, 0.52, 1.6, Cc('#dde3ea')); box(sx, coop.y1 - 0.5, 0.56, 0.56, 0.06, Cc('#94a3b8'), 1.6); box(sx, coop.y1 - 0.5, 0.2, 0.2, 0.18, Cc('#64748b'), 1.66); for (let z = 0.3; z < 1.5; z += 0.45) box(sx, coop.y1 - 0.5, 0.54, 0.54, 0.03, Cc('#94a3b8'), z); } });   // milk silos
+    items.push({ d: coop.x0 + 4.0 + B.road.y0 + 0.5, f: () => { const x = coop.x0 + 3.6; const y = B.road.y0 + 0.5; box(x, y, 1.9, 0.5, 0.2, '#1f2937'); box(x - 0.2, y, 1.3, 0.46, 0.5, '#f5f7fa', 0.2); box(x + 0.8, y, 0.45, 0.46, 0.38, '#2563eb', 0.14); faceY(x + 0.66, x + 0.9, y + 0.231, 0.38, 0.5, '#a9c9e2'); for (const dx of [-0.7, -0.2, 0.7]) for (const dy of [-0.26, 0.26]) box(x + dx, y + dy, 0.18, 0.05, 0.18, '#0f172a'); signY(x - 0.7, y + 0.241, 0.3, 1.0, 0.16, '#0f766e', [['นมสด', 0.1, 0.09]]); } });   // milk tanker
+    // tin-roofed sheds
+    for (const q of B.sheds) items.push({ d: q.x1 + q.y1 + 0.1, f: () => {
+      const cx = (q.x0 + q.x1) / 2; const cy = (q.y0 + q.y1) / 2; box(cx, cy, q.x1 - q.x0, q.y1 - q.y0, q.h, Cc('#e5dfd0')); faceY(q.x0 + 0.15, q.x0 + 0.5, q.y1 + 0.006, 0.08, 0.34, Cc('#6b4423')); faceY(q.x1 - 0.55, q.x1 - 0.2, q.y1 + 0.006, 0.2, 0.42, GL);
+      roofGable(q.x0 - 0.1, q.x1 + 0.1, q.y0 - 0.12, q.y1 + 0.12, q.h, 0.28, Cc(q.col), Cc('#b7c0ca'));
+    } });
+    // trees (the grove), pond reeds, a small hut + water barrels at the vegetable plots
+    B.trees.forEach((q) => items.push({ d: q.x + q.y, f: () => treeS(q.x, q.y, q.s) }));
+    for (const q of B.ponds) for (let k = 0; k < 9; k++) { const th = hash01(q.k * 31 + k) * Math.PI * 2; const x = q.c[0] + (q.rx * 0.98) * Math.cos(th); const y = q.c[1] + (q.ry * 0.98) * Math.sin(th); items.push({ d: x + y, f: () => { for (let r = 0; r < 3; r++) box(x + r * 0.05, y + (r % 2) * 0.04, 0.025, 0.025, 0.2 + 0.1 * r, Cc('#7cae5a')); } }); }
+    items.push({ d: 7.0 - 13.6 + 0.4, f: () => { const x = 6.9; const y = -13.7; box(x, y, 0.62, 0.5, 0.36, Cc('#b88a5a')); box(x, y, 0.8, 0.68, 0.1, Cc('#e2c48a'), 0.36); box(x, y, 0.5, 0.4, 0.1, Cc('#d9b676'), 0.46); box(x - 0.55, y + 0.1, 0.22, 0.22, 0.3, '#2563eb'); box(x - 0.85, y + 0.1, 0.22, 0.22, 0.3, '#2563eb'); } });
+    // the wire fence round the back and the west edge (posts + two wires)
+    const F = B.fence; const POST = Cc('#8b8f97'); const WIRE = Cc('#c7ccd3');
+    for (let x = F.x0; x <= F.x1 + 0.01; x += 1.2) items.push({ d: x + F.y0, f: () => { box(x, F.y0, 0.05, 0.05, 0.42, POST); if (x < F.x1 - 0.01) { faceY(x, x + 1.2, F.y0 + 0.01, 0.12, 0.135, WIRE); faceY(x, x + 1.2, F.y0 + 0.01, 0.3, 0.315, WIRE); } } });
+    for (let y = F.y0 + 1.2; y <= F.y1 + 0.01; y += 1.2) items.push({ d: F.x0 + y, f: () => { box(F.x0, y, 0.05, 0.05, 0.42, POST); faceX(F.x0 + 0.01, y - 1.2, y, 0.12, 0.135, WIRE); faceX(F.x0 + 0.01, y - 1.2, y, 0.3, 0.315, WIRE); } });
+    // lamp posts in the overflow car park
+    for (const [x, y] of [[B.lot.x0 + 0.2, -18.4], [(B.lot.x0 + B.lot.x1) / 2, -18.4], [B.lot.x1 - 0.2, -18.4]]) items.push({ d: x + y + 0.02, f: () => lamp(x, y) });
+    // the Thai-style pavilion (ศาลา) on the lawn that took the motorcycle parking's old place, and the red "ทางออก ห้ามเข้า" stands on the exit driveway (street-view photos)
+    items.push({ d: 14.0 + 10.3 + 0.2, f: () => {
+      const x0 = 12.2; const x1 = 14.0; const y0 = 9.3; const y1 = 10.3; const cx = (x0 + x1) / 2; const cy = (y0 + y1) / 2;
+      box(cx, cy, x1 - x0 + 0.2, y1 - y0 + 0.2, 0.08, Cc('#e7e1d2'));
+      for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) box(x, y, 0.1, 0.1, 0.7, Cc('#f8f5ee'), 0.08);
+      roofGable(x0 - 0.25, x1 + 0.25, y0 - 0.3, y1 + 0.3, 0.78, 0.5, Cc('#9a2f1e'), Cc('#6b4423'));
+    } });
+    for (const [x, y] of [[10.5, 9.8], [15.3, 9.6], [11.3, 10.2]]) items.push({ d: x + y, f: () => treeS(x, y, 0.8) });
+    for (const x of [8.3, 9.25]) items.push({ d: x + 12.1 + 0.3, f: () => { box(x, 12.1, 0.05, 0.05, 0.4, '#64748b'); signY(x - 0.3, 12.13, 0.3, 0.6, 0.26, '#dc2626', [['ทางออก', 0.09, 0.08], ['ห้ามเข้า', 0.09, 0.19]]); box(x + 0.05, 12.35, 0.1, 0.1, 0.26, '#f97316'); } });
+    const [lx, ly] = P((B.lot.x0 + B.lot.x1) / 2, B.lot.y1 - 0.4, 0); labels.push({ x: lx, y: ly, text: '🅿 ที่จอดรถลูกรัง (หลัง รพ.)', col: '#92400e', sc: 0.7 });
+    const [cx3, cy3] = P((coop.x0 + coop.x1) / 2, coop.y1 + 0.2, Z(coop.h + 0.9)); labels.push({ x: cx3, y: cy3, text: '🥛 สหกรณ์โคนมแม่โจ้', col: '#0f766e', sc: 0.7 });
+    const [px3, py3] = P(B.plots[0].x0 + 3.0, (B.plots[0].y0 + B.plots[0].y1) / 2, 0); labels.push({ x: px3, y: py3, text: '🥬 แปลงผัก', col: '#15803d', sc: 0.6 });
+    const [wx3, wy3] = P(B.ponds[0].c[0], B.ponds[0].c[1], 0); labels.push({ x: wx3, y: wy3, text: '💧 บ่อน้ำ', col: '#0e7490', sc: 0.6 });
+  }
   // ---------- construction site behind the emergency building ----------
+  //  after the street-view photo: white corrugated hoarding with blue notice boards, a gate with a white truss arch onto the ring road, a mobile crane with a coloured boom, a tower crane;
+  //  the new building is a big concrete frame that fills the whole site (columns + slabs + stair/lift core, safety net + scaffolding on the two faces you see, brick infill on the lower floors)
   const DIRT = '#c4a77c'; const CONC = '#b9bec6';
   function siteGround() {
     const S = HL.site; const dy = S.dy; const dx = S.dx || 0; const rc = (x0, y0, x1, y1, col, a = 1) => { ctx.globalAlpha = a; poly(rectPts(x0, y0, x1, y1), col); ctx.globalAlpha = 1; };
-    rc(S.x0, S.y0, S.x1, S.y1, Cc(DIRT)); rc(S.x0 + 0.2, S.y0 + 0.2, 3.0 + dx, S.y0 + 1.6, Cc('#a98a5f'), 0.55); rc(3.6 + dx, -1.9 + dy, S.x1 - 0.3, -0.7 + dy, Cc('#a98a5f'), 0.45); rc(1.2 + dx, -1.5 + dy, 2.4 + dx, -0.6 + dy, Cc('#8f7450'), 0.5); rc(2.6 + dx, 1.6 + dy, 5.2 + dx, 3.3 + dy, Cc('#a98a5f'), 0.35);
-    // the site entrance: a dirt spur from the west side of the ring road into the site
-    const hy = S.y0 + 3.7; rc(9.4, hy - 0.45, S.x0 + 1.6, hy + 0.45, Cc(DIRT), 0.85);
-    ctx.save(); ctx.strokeStyle = Cc('#8a6d45'); ctx.globalAlpha = 0.6; ctx.lineWidth = Math.max(1, tw * 0.03); ctx.setLineDash([tw * 0.2, tw * 0.1]); for (const d of [-0.16, 0.16]) { const a = P(9.4, hy + d); const b = P(S.x0 + 1.6, hy + d); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } ctx.restore();
+    rc(S.x0, S.y0, S.x1, S.y1, Cc(DIRT)); rc(S.x0 + 0.2, S.y0 + 0.2, 3.0 + dx, S.y0 + 1.6, Cc('#a98a5f'), 0.55); rc(3.6 + dx, -1.9 + dy, S.x1 - 0.3, -0.7 + dy, Cc('#a98a5f'), 0.45); rc(2.6 + dx, 1.6 + dy, 5.2 + dx, 3.3 + dy, Cc('#a98a5f'), 0.35);
+    rc(1.6 + dx, -3.7 + dy, 5.4 + dx, 1.9 + dy, Cc('#8f7a58'), 0.5); rc(1.7 + dx, -3.6 + dy, 5.3 + dx, 1.8 + dy, Cc('#a3a9b1'), 0.55);   // the foundation slab under the new building
+    // the site gate (south): a concrete apron from the ring road to the gate, tyre tracks in the mud
+    const g = S.gate; rc(g[0] - 0.15, S.y1 - 0.1, g[1] + 0.15, -0.78, Cc('#cfc7b6'));
+    ctx.save(); ctx.strokeStyle = Cc('#8a6d45'); ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(1, tw * 0.03); ctx.setLineDash([tw * 0.2, tw * 0.1]); for (const x of [g[0] + 0.4, g[0] + 0.7, g[1] - 0.7, g[1] - 0.4]) { const a = P(x, S.y1 - 0.2); const b = P(x, S.y1 - 1.6); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } ctx.restore();
     poly(rectPts(S.x0, S.y0, S.x1, S.y1), null, Cc('#d97706'), 1.4);
   }
   function mound(x, y, r, h, col) { const [sx, sy] = P(x, y); const rr = tw * r * 0.5; ctx.fillStyle = shade(col, 0.78); ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr * 0.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(sx - rr, sy); ctx.quadraticCurveTo(sx - rr * 0.3, sy - Z(h) * 1.1, sx, sy - Z(h)); ctx.quadraticCurveTo(sx + rr * 0.3, sy - Z(h) * 1.1, sx + rr, sy); ctx.ellipse(sx, sy, rr, rr * 0.5, 0, 0, Math.PI); ctx.fill(); }
+  /** The hoarding round the site: white corrugated steel sheets (ribs, top rail, posts), blue notice boards on the front, the gate with its truss arch. All four sides (inner faces of the back ones are seen over the front ones). */
   function fencePanels(items) {
-    const S = HL.site; const gap = []; const dx = S.dx || 0; const SH = Cc('#e2e8f0'); const OR = Cc('#f59e0b'); const POST = Cc('#64748b');
-    for (let x = S.x0; x < S.x1 - 1e-6; x += 0.6) { const m = x + 0.3; if (m > gap[0] && m < gap[1]) continue; items.push({ d: m + S.y1 + 0.04, f: () => { faceY(x, x + 0.6, S.y1 + 0.01, 0, 0.5, ((x / 0.6) | 0) % 2 ? SH : Cc('#cbd5e1')); faceY(x, x + 0.6, S.y1 + 0.012, 0.42, 0.5, OR); box(x, S.y1, 0.06, 0.06, 0.56, POST); } }); }
-    for (let y = S.y0; y < S.y1 - 1e-6; y += 0.6) items.push({ d: S.x1 + y + 0.34, f: () => { faceX(S.x1 + 0.01, y, y + 0.6, 0, 0.5, ((y / 0.6) | 0) % 2 ? SH : Cc('#cbd5e1')); faceX(S.x1 + 0.012, y, y + 0.6, 0.42, 0.5, OR); box(S.x1, y, 0.06, 0.06, 0.56, POST); } });
-    for (const gx of gap) items.push({ d: gx + S.y1 + 0.05, f: () => { box(gx, S.y1, 0.14, 0.14, 0.8, Cc('#facc15')); for (let k = 0; k < 4; k++) faceY(gx - 0.07, gx + 0.07, S.y1 + 0.08, k * 0.2, k * 0.2 + 0.1, '#111827'); } });
+    const S = HL.site; const dx = S.dx || 0; const g = S.gate; const POST = Cc('#64748b'); const RIB = Cc('#b3bcc8'); const RAIL = Cc('#94a3b8'); const FHt = 0.56; const pan = (k) => (k % 2 ? Cc('#eef1f4') : Cc('#e1e6eb'));
+    const sheetY = (x, y, k) => { faceY(x, x + 0.6, y, 0, FHt, pan(k)); for (const r of [0.1, 0.2, 0.3, 0.4, 0.5]) faceY(x + r, x + r + 0.012, y + 0.002, 0, FHt - 0.05, RIB); faceY(x, x + 0.6, y + 0.003, FHt - 0.05, FHt, RAIL); box(x, y, 0.06, 0.06, FHt + 0.05, POST); };
+    const sheetX = (x, y, k) => { faceX(x, y, y + 0.6, 0, FHt, pan(k)); for (const r of [0.1, 0.2, 0.3, 0.4, 0.5]) faceX(x + 0.002, y + r, y + r + 0.012, 0, FHt - 0.05, RIB); faceX(x + 0.003, y, y + 0.6, FHt - 0.05, FHt, RAIL); box(x, y, 0.06, 0.06, FHt + 0.05, POST); };
+    for (let x = S.x0; x < S.x1 - 1e-6; x += 0.6) { const m = x + 0.3; if (m > g[0] && m < g[1]) continue; items.push({ d: m + S.y1 + 0.04, f: () => sheetY(x, S.y1 + 0.01, (x / 0.6) | 0) }); }   // front (south), gap = the gate
+    for (let x = S.x0; x < S.x1 - 1e-6; x += 0.6) items.push({ d: x + 0.3 + S.y0 + 0.04, f: () => sheetY(x, S.y0 + 0.01, (x / 0.6) | 0) });   // back (north)
+    for (let y = S.y0; y < S.y1 - 1e-6; y += 0.6) items.push({ d: S.x1 + y + 0.34, f: () => sheetX(S.x1 + 0.01, y, (y / 0.6) | 0) });   // east
+    for (let y = S.y0; y < S.y1 - 1e-6; y += 0.6) items.push({ d: S.x0 + y + 0.34, f: () => sheetX(S.x0 + 0.01, y, (y / 0.6) | 0) });   // west
+    // gate: two posts, a white truss arch with its board, a boom of red-and-white tape, two cones
+    items.push({ d: g[1] + S.y1 + 0.3, f: () => {
+      const yy = S.y1 + 0.05; const W = Cc('#f8fafc'); const wd = g[1] - g[0];
+      for (const x of [g[0] - 0.05, g[1] + 0.05]) box(x, yy, 0.14, 0.14, 1.0, W);
+      box((g[0] + g[1]) / 2, yy, wd + 0.28, 0.16, 0.2, W, 0.86); box((g[0] + g[1]) / 2, yy, wd + 0.28, 0.1, 0.05, Cc('#cbd5e1'), 1.06);
+      for (let x = g[0]; x < g[1] - 0.05; x += 0.17) faceY(x, x + 0.04, yy + 0.082, 0.88, 1.04, Cc('#94a3b8'));   // truss diagonals
+      signY(g[0] + 0.1, yy + 0.09, 0.9, wd - 0.2, 0.15, '#0f766e', [['ทางเข้า–ออกไซต์งาน', 0.085, 0.078]]);
+      for (const x of [g[0] + 0.15, g[1] - 0.15]) { box(x, yy + 0.45, 0.1, 0.1, 0.3, '#f97316'); box(x, yy + 0.45, 0.04, 0.04, 0.16, '#f8fafc', 0.3); }
+    } });
+    const bx = g[1] + 0.35;
+    items.push({ d: bx + 1.2 + S.y1 + 0.06, f: () => signY(bx, S.y1 + 0.016, 0.1, 1.2, 0.38, '#1d4ed8', [['ป้ายโครงการก่อสร้าง', 0.085, 0.1], ['อาคารใหม่ รพ.สันทราย', 0.075, 0.24]]) });   // blue project board on the hoarding
+    items.push({ d: bx + 2.2 + S.y1 + 0.06, f: () => signY(bx + 1.3, S.y1 + 0.016, 0.1, 0.9, 0.38, '#facc15', [['SAFETY FIRST', 0.085, 0.1], ['ความปลอดภัยต้องมาก่อน', 0.06, 0.25]], '#111827') });
     items.push({ d: S.x1 + S.y1 - 1.0 + 0.2, f: () => signX(S.y1 - 1.0, S.x1 + 0.03, 0.62, 1.6, 0.46, Cc('#f59e0b'), [['เขตก่อสร้าง', 0.17, 0.17], ['ห้ามผู้ไม่เกี่ยวข้องเข้า', 0.1, 0.34]], '#111827') });
     for (const [x, y] of [[0.9 + dx, 3.45 + S.dy], [5.8 + dx, 3.4 + S.dy]]) items.push({ d: x + y, f: () => { box(x, y, 0.1, 0.1, 0.3, '#f97316'); box(x, y, 0.04, 0.04, 0.18, '#f8fafc', 0.3); } });   // traffic cones
   }
-  /** The concrete frame of the new building: columns, slabs, rebar sticking out of the top floor, a green safety net on the lower floors. */
+  /** The new building: a big concrete frame filling the site — 6 × 4 columns, five storeys, slabs on four, a stair + lift core at the back, brick infill on the two lowest storeys, scaffolding + green net
+   *  on the two faces you see, a hoist mast, rebar and formwork on top. Coordinates are item-local (the site is drawn through placed()). */
   function buildingFrame() {
-    const xs = [1.7, 2.9, 4.1]; const ys = [1.0, 1.9, 2.8]; const FH = 0.8; const CN = Cc(CONC); const CN2 = Cc('#9aa1ab'); const cx = 2.9; const cy = 1.9;
-    for (let l = 0; l < 4; l++) {
-      for (const y of ys) for (const x of xs) box(x, y, 0.15, 0.15, FH, CN, l * FH);
-      if (l < 3) { box(cx, cy, 2.75, 2.1, 0.08, CN2, (l + 1) * FH - 0.08); faceY(1.52, 4.28, 2.951, (l + 1) * FH - 0.16, (l + 1) * FH - 0.08, CN); }
+    const FH = 0.85; const NX = 4; const NY = 6; const X0 = 1.85; const X1 = 5.05; const Y0 = 0.5; const Y1 = 5.5; const CN = Cc(CONC); const CN2 = Cc('#9aa1ab'); const BRICK = Cc('#c9835a'); const BRICK2 = Cc('#b9724b'); const CORE = Cc('#aab1bb');
+    const xs = Array.from({ length: NX }, (_, i) => X0 + ((X1 - X0) * i) / (NX - 1)); const ys = Array.from({ length: NY }, (_, j) => Y0 + ((Y1 - Y0) * j) / (NY - 1));
+    const fx0 = X0 - 0.2; const fx1 = X1 + 0.2; const fy0 = Y0 - 0.2; const fy1 = Y1 + 0.2; const cx = (fx0 + fx1) / 2; const cy = (fy0 + fy1) / 2; const core = { x0: fx0, x1: fx0 + 1.15, y0: fy0, y1: fy0 + 1.35 };
+    const cols = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const x = xs[i]; const y = ys[j]; if (x < core.x1 + 0.05 && y < core.y1 + 0.05) continue; cols.push([x, y]); } cols.sort((a, b) => a[0] + a[1] - (b[0] + b[1]));
+    const LV = 5;
+    for (let l = 0; l < LV; l++) {
+      const z0 = l * FH;
+      box((core.x0 + core.x1) / 2, (core.y0 + core.y1) / 2, core.x1 - core.x0, core.y1 - core.y0, FH, CORE, z0); faceY(core.x0 + 0.14, core.x0 + 0.34, core.y1 + 0.006, z0 + 0.18, z0 + 0.6, '#475569'); faceY(core.x0 + 0.62, core.x0 + 1.0, core.y1 + 0.006, z0 + 0.15, z0 + 0.62, '#64748b'); faceX(core.x1 + 0.006, core.y0 + 0.3, core.y0 + 0.7, z0 + 0.2, z0 + 0.6, '#475569');
+      for (const [x, y] of cols) box(x, y, 0.17, 0.17, FH, CN, z0);
+      if (l < 2) {   // brick infill between the columns on the two lowest storeys (front + east), the rest still open
+        const bz = z0 + 0.02; const bh = FH - 0.12; const col = l ? BRICK2 : BRICK;
+        for (let i = 1; i < NX - 1; i++) if ((i + l) % 3 !== 0) faceY(xs[i] + 0.09, xs[i + 1] - 0.09, Y1 + 0.004, bz, bz + bh, col);
+        for (let j = 1; j < NY - 1; j++) if ((j + l) % 2 === 0) faceX(X1 + 0.004, ys[j] + 0.09, ys[j + 1] - 0.09, bz, bz + bh, col);
+      }
+      if (l < LV - 1) {
+        box(cx, cy, fx1 - fx0, fy1 - fy0, 0.1, CN2, (l + 1) * FH - 0.1); faceY(fx0, fx1, fy1 + 0.006, (l + 1) * FH - 0.2, (l + 1) * FH - 0.1, CN); faceX(fx1 + 0.006, fy0, fy1, (l + 1) * FH - 0.2, (l + 1) * FH - 0.1, CN);   // slab + the downstand beams
+      }
     }
-    for (const y of ys) for (const x of xs) { for (const [dx, dy] of [[-0.04, -0.04], [0.04, 0.04]]) box(x + dx, y + dy, 0.025, 0.025, 0.2, '#f97316', 4 * FH); }
-    ctx.globalAlpha = 0.3; faceY(1.52, 4.28, 2.96, 0, 1.55, '#22c55e'); ctx.globalAlpha = 1;
-    for (let x = 1.52; x < 4.28; x += 0.3) faceY(x, x + 0.015, 2.965, 0, 1.55, 'rgba(22,101,52,.45)');
-    for (const x of [2.3, 3.5]) box(x, 1.9, 0.5, 0.35, 0.04, '#d6a35a', 3 * FH + 0.02);   // timber formwork on the second slab
+    const zt = LV * FH;
+    box((core.x0 + core.x1) / 2, (core.y0 + core.y1) / 2, core.x1 - core.x0, core.y1 - core.y0, 0.7, CORE, zt); box((core.x0 + core.x1) / 2, (core.y0 + core.y1) / 2, core.x1 - core.x0 + 0.08, core.y1 - core.y0 + 0.08, 0.06, Cc('#8b929c'), zt + 0.7);   // the core stands one storey above the frame
+    for (const [x, y] of cols) for (const [a, b] of [[-0.045, -0.045], [0.045, 0.045], [0.045, -0.045]]) box(x + a, y + b, 0.025, 0.025, 0.28, '#f97316', zt);   // rebar sticking out
+    for (const [x, y] of [[3.0, 2.6], [4.2, 3.4], [3.4, 4.4]]) box(x, y, 0.55, 0.38, 0.04, '#d6a35a', (LV - 1) * FH + 0.02);   // timber formwork on the top slab
+    // scaffolding + safety net on the south and east faces
+    const sy = Y1 + 0.32; const sx = X1 + 0.32; const TUBE = Cc('#f59e0b'); const GRN = '#22c55e'; const H3 = 3 * FH + 0.1;
+    ctx.globalAlpha = 0.28; faceY(fx0, fx1 + 0.12, sy + 0.02, 0, H3, GRN); faceX(sx + 0.02, fy0 + 1.0, fy1 + 0.12, 0, H3, GRN); ctx.globalAlpha = 1;
+    for (let x = fx0; x <= fx1 + 0.01; x += 0.85) box(x, sy, 0.035, 0.035, 4 * FH, TUBE); for (let y = fy0 + 1.0; y <= fy1 + 0.01; y += 0.85) box(sx, y, 0.035, 0.035, 4 * FH, TUBE);
+    for (let l = 0; l <= 4; l++) { const z = l * FH + 0.02; faceY(fx0, fx1 + 0.12, sy + 0.01, z + 0.38, z + 0.42, TUBE); faceX(sx + 0.01, fy0 + 1.0, fy1 + 0.12, z + 0.38, z + 0.42, TUBE); if (l < 4) { faceY(fx0, fx1 + 0.12, sy + 0.004, z + 0.78, z + 0.8, Cc('#d6a35a')); } }
+    ctx.save(); ctx.strokeStyle = TUBE; ctx.lineWidth = Math.max(1, tw * 0.012); ctx.beginPath(); for (let x = fx0; x < fx1 - 0.5; x += 1.7) for (let l = 0; l < 4; l++) { const a = P(x, sy, Z(l * FH + 0.4)); const b = P(x + 0.85, sy, Z((l + 1) * FH + 0.4)); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke(); ctx.restore();   // diagonal braces
+    // hoist (construction lift) on the east face
+    const hy = ys[3]; box(sx + 0.3, hy, 0.32, 0.32, 5.1, Cc('#9ca3af')); for (let z = 0.2; z < 5.0; z += 0.4) box(sx + 0.3, hy, 0.36, 0.36, 0.03, '#475569', z); box(sx + 0.3, hy, 0.4, 0.36, 0.4, '#f59e0b', 2.1);
   }
-  /** Tower crane: striped mast, a jib that slowly swings, a counter-weight, trolley, cable and a hanging load. */
+  /** Tower crane beside the building: striped mast, a long jib that swings over the new building, counter-jib with weights, trolley, cable and a hanging load. */
   function crane(now) {
-    const cx = 5.4; const cy = 1.7; const H = 5.0; const Y = '#fbbf24'; const swing = reduced ? 0.25 : 0.25 + 0.32 * Math.sin(now / 5200); const L1 = 2.6; const L2 = 0.95;
+    const cx = 6.05; const cy = 1.2; const H = 7.0; const Y = '#fbbf24'; const a = reduced ? 0.85 : 0.85 + 0.28 * Math.sin(now / 5200); const L1 = 4.2; const L2 = 1.25;
     for (let k = 0; k * 0.3 < H; k++) box(cx, cy, 0.2, 0.2, 0.3, k % 2 ? '#111827' : Y, k * 0.3);
-    box(cx, cy, 0.34, 0.34, 0.28, '#f59e0b', H); box(cx - 0.3, cy - 0.05, 0.3, 0.22, 0.22, '#e5e7eb', H + 0.05);
-    const T = [cx - L1 * Math.cos(swing), cy - L1 * Math.sin(swing) * 0.6 + L1 * 0.05]; const C = [cx + L2 * Math.cos(swing), cy + L2 * Math.sin(swing) * 0.6]; const top = H + 0.18;
-    const A = P(cx, cy, Z(top)); const Bt = P(T[0], T[1], Z(top)); const Cp = P(C[0], C[1], Z(top)); const apex = P(cx, cy, Z(top + 0.55));
+    box(cx, cy, 0.36, 0.36, 0.28, '#f59e0b', H); box(cx - 0.3, cy + 0.05, 0.3, 0.22, 0.22, '#e5e7eb', H + 0.05);
+    const T = [cx - L1 * Math.cos(a), cy + L1 * Math.sin(a)]; const C = [cx + L2 * Math.cos(a), cy - L2 * Math.sin(a)]; const top = H + 0.18;
+    const A = P(cx, cy, Z(top)); const Bt = P(T[0], T[1], Z(top)); const Cp = P(C[0], C[1], Z(top)); const apex = P(cx, cy, Z(top + 0.7));
     ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = Y; ctx.lineWidth = Math.max(2, tw * 0.05); ctx.beginPath(); ctx.moveTo(Cp[0], Cp[1]); ctx.lineTo(Bt[0], Bt[1]); ctx.stroke();
-    ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(1, tw * 0.02); ctx.beginPath(); for (let k = 1; k < 9; k++) { const u = k / 9; const x = Cp[0] + (Bt[0] - Cp[0]) * u; const y = Cp[1] + (Bt[1] - Cp[1]) * u; ctx.moveTo(x, y); ctx.lineTo(x + tw * 0.03, y - tw * 0.07 * (k % 2 ? 1 : 0.4)); } ctx.stroke();
+    ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(1, tw * 0.02); ctx.beginPath(); for (let k = 1; k < 14; k++) { const u = k / 14; const x = Cp[0] + (Bt[0] - Cp[0]) * u; const y = Cp[1] + (Bt[1] - Cp[1]) * u; ctx.moveTo(x, y); ctx.lineTo(x + tw * 0.03, y - tw * 0.07 * (k % 2 ? 1 : 0.4)); } ctx.stroke();
     ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(1, tw * 0.014); ctx.beginPath(); ctx.moveTo(apex[0], apex[1]); ctx.lineTo(Bt[0], Bt[1]); ctx.moveTo(apex[0], apex[1]); ctx.lineTo(Cp[0], Cp[1]); ctx.stroke(); ctx.restore();
-    box(C[0], C[1], 0.36, 0.26, 0.3, '#475569', top - 0.3);   // counter-weight
-    const u = reduced ? 0.6 : 0.62 + 0.18 * Math.sin(now / 3100 + 1); const hx2 = cx + (T[0] - cx) * u; const hy2 = cy + (T[1] - cy) * u; const drop = reduced ? 1.9 : 1.55 + 0.45 * (0.5 + 0.5 * Math.sin(now / 2300));
+    box(C[0], C[1], 0.42, 0.3, 0.34, '#475569', top - 0.34);   // counter-weights
+    const u = reduced ? 0.62 : 0.66 + 0.16 * Math.sin(now / 3100 + 1); const hx2 = cx + (T[0] - cx) * u; const hy2 = cy + (T[1] - cy) * u; const drop = reduced ? 3.4 : 3.0 + 0.8 * (0.5 + 0.5 * Math.sin(now / 2300));
     const j = P(hx2, hy2, Z(top)); const hk = P(hx2, hy2, Z(drop + 0.35)); ctx.save(); ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(1, tw * 0.012); ctx.beginPath(); ctx.moveTo(j[0], j[1]); ctx.lineTo(hk[0], hk[1]); ctx.stroke(); ctx.restore();
-    box(hx2, hy2, 0.12, 0.12, 0.08, '#dc2626', drop + 0.3); box(hx2, hy2, 0.34, 0.2, 0.22, '#9ca3af', drop);   // hook + a load of concrete blocks
+    box(hx2, hy2, 0.12, 0.12, 0.08, '#dc2626', drop + 0.3); box(hx2, hy2, 0.4, 0.22, 0.24, '#9ca3af', drop);   // hook + a load of concrete blocks
+  }
+  /** The mobile (telescopic) crane of the street-view photo: a yellow carrier truck at the front corner and a boom of five coloured sections rising over the new building, a hook on a cable. */
+  function mobileCrane(now) {
+    const x = 5.55; const y = 7.1; const lift = reduced ? 0.5 : 0.5 + 0.06 * Math.sin(now / 4000);
+    box(x, y, 1.25, 0.5, 0.18, '#1f2937'); box(x, y, 1.15, 0.48, 0.2, '#facc15', 0.14); box(x - 0.55, y, 0.34, 0.46, 0.3, '#f59e0b', 0.14); faceY(x - 0.7, x - 0.4, y + 0.241, 0.3, 0.4, '#a9c9e2');
+    for (const dx of [-0.5, 0.1, 0.5]) for (const dy of [-0.26, 0.26]) box(x + dx, y + dy, 0.18, 0.05, 0.18, '#0f172a');
+    for (const dy of [-0.38, 0.38]) box(x + 0.2, y + dy, 0.5, 0.05, 0.05, '#64748b', 0.03);   // outriggers
+    const B0 = [x + 0.1, y - 0.02, 0.5]; const T = [3.1, 3.7, 5.2 + 0.4 * lift]; const cols = ['#dc2626', '#f97316', '#facc15', '#22c55e', '#2563eb']; const pt = (t) => [B0[0] + (T[0] - B0[0]) * t, B0[1] + (T[1] - B0[1]) * t, B0[2] + (T[2] - B0[2]) * t];
+    ctx.save(); ctx.lineCap = 'butt';
+    for (let k = 0; k < 5; k++) { const a = pt(k / 5); const b = pt((k + 1) / 5 + 0.002); const pa = P(a[0], a[1], Z(a[2])); const pb = P(b[0], b[1], Z(b[2])); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(2.4, tw * (0.085 - k * 0.011)) + 1.4; ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke(); ctx.strokeStyle = cols[k]; ctx.lineWidth = Math.max(2.4, tw * (0.085 - k * 0.011)); ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke(); }
+    const pt0 = P(B0[0], B0[1], Z(B0[2])); ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(pt0[0], pt0[1], Math.max(3, tw * 0.07), 0, 7); ctx.fill();
+    const tp = P(T[0], T[1], Z(T[2])); const hk = P(T[0], T[1], Z(T[2] - 2.0 - 0.3 * (reduced ? 0 : Math.sin(now / 2100)))); ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(1, tw * 0.012); ctx.beginPath(); ctx.moveTo(tp[0], tp[1]); ctx.lineTo(hk[0], hk[1]); ctx.stroke(); ctx.fillStyle = '#dc2626'; ctx.fillRect(hk[0] - tw * 0.02, hk[1], tw * 0.04, tw * 0.05); ctx.restore();
   }
   function digger(now) {
-    const x = 1.5; const y = 3.0; const sw = reduced ? 0 : Math.sin(now / 1500);
+    const x = 5.1; const y = 7.0; const sw = reduced ? 0 : Math.sin(now / 1500);
     box(x, y, 0.95, 0.5, 0.16, '#1f2937'); box(x, y, 0.6, 0.46, 0.2, '#f59e0b', 0.16); box(x + 0.12, y, 0.3, 0.3, 0.2, '#fbbf24', 0.36); faceY(x + 0.02, x + 0.22, y + 0.152, 0.38, 0.52, '#a9c9e2');
     const a = P(x + 0.28, y, Z(0.5)); const b = P(x + 0.28, y - 0.55 - 0.1 * sw, Z(0.95)); const c = P(x + 0.28, y - 0.95, Z(0.2 + 0.22 * (0.5 + 0.5 * sw)));
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = Math.max(2, tw * 0.05); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); ctx.fillStyle = '#374151'; ctx.beginPath(); ctx.arc(c[0], c[1], Math.max(2, tw * 0.05), 0, 7); ctx.fill(); ctx.restore();
@@ -1290,11 +1415,12 @@ export function mountSiteFloor(host, opts = {}) {
   }
   function siteProps(items0, now) {
     const SY = -4 + HL.site.dy; const SX = HL.site.dx || 0; const items = []; const done = () => items.forEach((it) => items0.push({ d: it.d + SY + SX, f: () => placed(1, [0, 0], [SX, SY], it.f) }));
-    items.push({ d: 2.9 + 1.9 + 0.8, f: buildingFrame }); items.push({ d: 5.4 + 1.7 + 0.5, f: () => crane(now) }); items.push({ d: 1.5 + 3.0 + 0.3, f: () => digger(now) });
-    items.push({ d: 3.9 + 3.2 + 0.5, f: () => tipper(3.7, 3.2) });
-    items.push({ d: 5.0 + 1.0 + 0.3, f: () => { mound(5.0, 1.0, 0.9, 0.38, Cc('#b08d5c')); mound(5.5, 1.35, 0.55, 0.26, Cc('#c9a56f')); } });
-    items.push({ d: 4.9 + 2.9 + 0.3, f: () => { for (let k = 0; k < 3; k++) box(4.9, 2.9 + k * 0.0, 0.8, 0.28, 0.1, '#cbd5e1', k * 0.1); for (let k = 0; k < 4; k++) box(5.5, 2.5 + k * 0.12, 0.5, 0.08, 0.08, '#94a3b8'); box(0.95, 1.7, 0.4, 0.8, 0.28, '#b45309'); box(0.95, 1.7, 0.4, 0.8, 0.04, '#d97706', 0.28); } });
-    items.push({ d: 0.9 + 2.3, f: () => { box(1.0, 2.4, 0.5, 0.5, 0.5, '#0ea5e9'); box(1.0, 2.4, 0.32, 0.32, 0.04, '#f8fafc', 0.5); } });   // site cabin
+    items.push({ d: 6.8, f: buildingFrame }); items.push({ d: 7.4, f: () => crane(now) }); items.push({ d: 5.55 + 7.1 + 0.6, f: () => mobileCrane(now) }); items.push({ d: 5.1 + 7.0 + 0.3, f: () => digger(now) });
+    items.push({ d: 3.3 + 7.25 + 0.5, f: () => tipper(3.3, 7.25) });
+    items.push({ d: 4.2 + 7.3 + 0.3, f: () => { mound(4.25, 7.3, 0.7, 0.3, Cc('#b08d5c')); mound(4.62, 7.45, 0.45, 0.2, Cc('#c9a56f')); } });
+    items.push({ d: 6.05 + 5.0 + 0.3, f: () => { for (let k = 0; k < 3; k++) box(6.0, 5.2, 0.34, 0.8, 0.1, '#cbd5e1', k * 0.1); for (let k = 0; k < 4; k++) box(6.0, 3.9 + k * 0.12, 0.34, 0.08, 0.08, '#94a3b8'); } });   // pipes + planks in the east strip
+    items.push({ d: 6.05 + 2.7 + 0.2, f: () => { box(6.05, 2.7, 0.4, 0.6, 0.34, '#f97316'); box(6.05, 2.7, 0.26, 0.26, 0.1, '#e5e7eb', 0.34); } });   // concrete mixer
+    items.push({ d: 1.0 + 6.2, f: () => { box(1.0, 6.2, 0.5, 0.5, 0.5, '#0ea5e9'); box(1.0, 6.2, 0.32, 0.32, 0.04, '#f8fafc', 0.5); } });   // site cabin
     done();
   }
   // ---------- simulated life: doctors, nurses, patients (some in wheelchairs / with a drip), visitors, children and site workers walking the footpaths — atmosphere only, not data ----------
@@ -1323,12 +1449,12 @@ export function mountSiteFloor(host, opts = {}) {
     const P0 = L.paths; if (!P0) return { walkers: [], stand: [] }; const pa = {}; for (const k of Object.keys(P0)) pa[k] = roundPath(P0[k], 0.25);
     const W = []; const add = (path, kinds, base = 0) => kinds.forEach((kind, i) => { const q = pa[path]; W.push({ q, z: path.indexOf('deck') === 0 ? 1.0 : 0, g: /^g[A-D]$/.test(path), fade: (L.fades || {})[path] || null, kind, seed: W.length * 7 + i + base, off: (i + 0.35) * (q.len / kinds.length) * 2 * (0.6 + 0.4 * hash01(W.length + i)), sp: (kind === 'wheel' ? 0.34 : kind === 'worker' ? 0.42 : kind === 'kid' ? 0.62 : 0.5) + 0.16 * hash01(W.length * 3 + i) }); });
     add('toEr', ['wheel', 'patient', 'visitor']);
-    add('lotE', ['visitor', 'nurse']); add('bikeW', ['visitor', 'nurse']);
+    add('lotE', ['visitor', 'nurse']);
     add('deckA', ['visitor', 'doctor', 'nurse', 'wheel', 'visitor']); add('deckB', ['nurse', 'visitor', 'wheel']); add('deckC', ['doctor', 'visitor', 'patient', 'nurse']); add('deckD', ['nurse', 'visitor', 'doctor']);   // upper storey of the connecting walkway
     add('gA', ['visitor', 'patient', 'nurse', 'patient', 'visitor', 'doctor', 'visitor']); add('gB', ['doctor', 'visitor', 'kid', 'visitor', 'nurse']); add('gC', ['nurse', 'visitor', 'patient', 'patient', 'visitor']); add('gD', ['visitor', 'nurse', 'patient', 'visitor']);   // ground storey
     add('inA', ['visitor', 'nurse', 'visitor']); add('inB', ['visitor', 'doctor', 'visitor', 'wheel']);   // people walk from the car park into ตึกแสงเดือน (they fade out at its door) add('s5', ['worker']);
     add('s1', ['worker', 'worker']); add('s2', ['worker']); add('s3', ['worker']); add('s4', ['worker', 'worker']);
-    const dy = L.site ? L.site.dy : 0; const dx0 = L.site ? L.site.dx : 0; const ed = L.bld.er.door[0]; const stand = [[ed + 0.85, 3.1, 'nurse', 1], [ed + 1.15, 3.3, 'patient', 2], [21.6, 8.3, 'visitor', 4], [22.6, 8.3, 'doctor', 5], [18.4, 8.3, 'wheel', 6], [3.2 + dx0 + 0.2, 3.6 + dy - 0.7, 'worker', 9], [4.0 + dx0, 3.55 + dy - 0.8, 'worker', 10], [22.0, 2.6, 'doctor', 15]];
+    const dy = L.site ? L.site.dy : 0; const dx0 = L.site ? L.site.dx : 0; const ed = L.bld.er.door[0]; const stand = [[ed + 0.85, 3.1, 'nurse', 1], [ed + 1.15, 3.3, 'patient', 2], [21.6, 8.3, 'visitor', 4], [22.6, 8.3, 'doctor', 5], [18.4, 8.3, 'wheel', 6], [3.2 + dx0 + 0.1, 3.6 + dy - 1.05, 'worker', 9], [4.4 + dx0, 3.6 + dy - 1.1, 'worker', 10], [22.0, 2.6, 'doctor', 15]];
     if (L.corr) { const c = L.corr; stand.push([c.ax - 0.12, 2.4, 'visitor', 21, 0], [c.ax - 0.12, 2.85, 'patient', 22, 0], [c.ax - 0.12, 3.3, 'wheel', 23, 0], [c.ax - 0.12, 3.75, 'visitor', 24, 0], [c.ax - 0.42, 3.0, 'nurse', 25, 1.0], [c.ax + 0.42, 2.4, 'visitor', 26, 1.0]); }   // a queue on the ground storey, two people standing on the deck
     return { walkers: W, stand };
   }
@@ -1356,8 +1482,8 @@ export function mountSiteFloor(host, opts = {}) {
     { const [rx, ry] = P(3.4, f0 + L.road.w * 0.5, 0); labels.push({ x: rx, y: ry, text: 'ทางหลวง 1260', col: null, sc: 0.6 }); const [ex, ey] = P(e0 + L.road.w * 0.5, 6.5, 0); labels.push({ x: ex, y: ey, text: 'ทางหลวง 1001', col: null, sc: 0.6 }); }
     L.lots.forEach((lot) => { const [px2, py2] = P((lot.x0 + lot.x1) / 2, lot.y1 - 0.5, 0); labels.push({ x: px2, y: py2, text: lot.name || '🅿 ที่จอดรถ', col: null, sc: 0.6 }); });
     erBuilding(items, now, emsLive); hospBuilding(items); opdWings(items); skywalk(items); erSideDoor(items); archway(items); dropCanopy(items); signWall(items); coopArea(items); gravelSign(items); oneWaySigns(items);
-    towerItems(items); linkItems(items); sideGate(items, now); fencePanels(items); siteProps(items, now); ambientItems(items, now);
-    { const [fx, fy] = P(3.0 + L.site.dx, -2.1 + L.site.dy, Z(3.7)); labels.push({ x: fx, y: fy, text: '🚧 กำลังก่อสร้างอาคารใหม่', col: '#d97706', sc: 0.85 }); }
+    towerItems(items); linkItems(items); sideGate(items, now); fencePanels(items); siteProps(items, now); ambientItems(items, now); rearItems(items, labels, now);
+    { const [fx, fy] = P(3.6 + L.site.dx, -0.6 + L.site.dy, Z(5.9)); labels.push({ x: fx, y: fy, text: '🚧 กำลังก่อสร้างอาคารใหม่', col: '#d97706', sc: 0.85 }); }
     { const g = L.gravel; const [gx2, gy2] = P((g.x0 + g.x1) / 2, (g.y0 + g.y1) / 2, 0); labels.push({ x: gx2, y: gy2, text: '🅿 ที่จอดรถลูกรัง', col: '#92400e', sc: 0.7 }); }
     for (const k of L.towers) { const [tx, ty] = P((k.x0 + k.x1) / 2, k.y1, Z(k.fl * k.fh + 0.2)); labels.push({ x: tx, y: ty - tw * 0.1, text: '🛏 ' + k.name, col: '#9a6b2f', sc: 0.85 }); }
     { const [sx, sy] = P(L.rear.x - 0.9, L.rear.y[0] - 0.2, Z(1.5)); labels.push({ x: sx, y: sy - tw * 0.1, text: '🚪 ทางออกด้านข้าง', col: '#0f766e', sc: 0.7 }); const [wx, wy] = P(HL.corr.xL + 3.2, HL.corr.yj - 0.4, Z(1.0)); labels.push({ x: wx, y: wy, text: 'ทางเชื่อม 2 ชั้น (ชั้นบนเข้าผ่านตึกผู้ป่วยนอก)', col: pal.brand, sc: 0.7 }); const [gx1, gy1] = P(HL.corr.ax + 0.45, -4.5, 0); labels.push({ x: gx1, y: gy1 + tw * 0.2, text: 'ชั้น 1 · ทางเดินระดับพื้น', col: null, sc: 0.6 }); }

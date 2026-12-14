@@ -621,7 +621,7 @@ export function bldOf(s, theme = themeOf(s)) {
   if (HOSP_BLDS.some((b) => b.id === id)) return id;
   return theme === 'ems' ? 'er' : 'main';
 }
-export const CAMPUS = { XE: 26.8, YE: 12.6, D: 16.2 };   // D = depth added BEHIND the front of the campus (negative y): the base is as deep as the buildings need — raise D (and the zones in campusLayout) to extend the model further, nothing else is tied to it
+export const CAMPUS = { XE: 26.8, YE: 12.6, D: 28.4 };   // D = depth added BEHIND the front of the campus (negative y): the base is as deep as the buildings need — raise D (and the zones in campusLayout) to extend the model further, nothing else is tied to it
 /** The campus from outside, laid out along ONE central connecting walkway (the "spine", x = corr.ax) that runs from the outpatient building back to ตึกแสงเดือน.
  *  Zones from the front gate backwards (left / right = left / right of the walkway):
  *   1 · the front row: emergency building (left) with ITS CAR PARK IN FRONT of it, joined by a road to the outpatient building (อาคารผู้ป่วยนอก, right, flush with the hospital road) whose own one-way drop-off loop
@@ -645,16 +645,35 @@ export function campusLayout() {
     { id: 'ipd2', name: 'ตึกแสงเดือน', x0: 19.4, x1: 24.4, y0: -12.6, y1: -9.3, fl: 9, fh: 0.78, wall: '#ead9b8', trim: '#9266d8', kind: 'bars', door: false },   // entered ONLY from its left-hand side through the archway at the end of the walkway · flush with the hospital road, behind the central car park
   ];
   const DY = -6.2; const DX = 9.5;   // the construction site is directly behind the emergency building (x 10.1 – 15.9); the ring road runs round it: between it and the emergency building, and between it and the walkway
-  const site = { x0: 0.6 + DX, y0: -4.6 + DY, x1: 6.4 + DX, y1: 3.7 + DY, dy: DY, dx: DX };
+  const site = { x0: 0.6 + DX, y0: -4.6 + DY, x1: 6.4 + DX, y1: 3.7 + DY, dy: DY, dx: DX, gate: [1.5 + DX, 2.9 + DX] };   // gate = the opening in the south hoarding (onto the ring road), as in the street-view photo
   const rear = { x: XE - 0.25, y: [-11.0, -9.4] };         // side exit: a gap in the east hedge, beside inpatient tower 2, onto road 1001
-  const sign = { x0: 9.85, w: 2.3, y: 12.45, gap: [9.65, 12.25] };   // at the front fence, directly in front of the motorcycle parking (between the exit driveway and the entrance)   // hospital name wall: on the road in front of the emergency building
+  const sign = { x0: 9.8, w: 1.45, y: 12.45, gap: [9.65, 12.25] };   // at the front fence, directly in front of the motorcycle parking (between the exit driveway and the entrance)   // hospital name wall: on the road in front of the emergency building
   /** Car parks. rows = y of each row of stalls (cars nose-to-nose in pairs with a drive aisle between). */
   const lot = (x0, x1, y0, n, extra = {}) => { const g = extra.gap || 2.35; const rows = n === 4 ? [y0 + 0.15, y0 + 0.15 + g, y0 + 0.15 + g + 1.55, y0 + 0.15 + 2 * g + 1.55] : [y0 + 0.15, y0 + 0.15 + g]; return { x0, x1, y0, y1: rows[rows.length - 1] + 1.15, rows, ...extra }; };   // gap = distance between the two rows of a pair (the drive aisle between them is gap − 1.05)
   const lots = [lot(10.0, 16.2, 4.55, 2, { gap: 2.7, ems: true, emsAt: 6, name: '🅿 ที่จอดรถอาคารอุบัติเหตุ (หน้าตึก)' }), lot(18.9, 24.4, -9.0, 4, { gap: 2.5, name: '🅿 ที่จอดรถ (หน้าตึกแสงเดือน)' })];
   const RX = 25.4; const AY1 = (lots[1].rows[0] + 1.05 + lots[1].rows[1]) / 2; const AY2 = (lots[1].rows[2] + 1.05 + lots[1].rows[3]) / 2; const AE = 6.35; const AW = 7.0;   // aisle centres of the central car park · lanes of the emergency car park's aisle (east-bound / west-bound)   // the central car park has TWO entrances (one per pair of rows), straight off the hospital road
   const WX = 8.8;   // the road beside the emergency building (west side of the ring road): north-bound x 8.3, south-bound x 9.3
+  /** THE BACK OF THE HOSPITAL (after the satellite view): behind the buildings the campus goes on with a service road, a big bare-earth overflow car park (full of cars at the front, thin at the back),
+   *  the dairy co-operative (สหกรณ์โคนมแม่โจ้) behind it, ponds + vegetable plots on the west side, tin-roofed sheds + a grove of trees on the east side, and a wire fence round the back and the west edge. */
+  const back = (() => {
+    const yR0 = -24.5; const yR1 = -23.3;                                                                                           // the back service road (E–W)
+    const lot = { x0: 10.4, x1: 21.8, y0: -22.6, y1: -14.2, rows: [-21.6, -20.55, -18.9, -17.85, -16.2, -15.15] };                    // overflow car park; rows nose-to-nose in pairs
+    const coop = { x0: 11.2, x1: 20.2, y0: -27.7, y1: -25.2, h: 1.5, name: 'สหกรณ์โคนมแม่โจ้ จำกัด' };                                  // dairy co-op: long warehouse + loading dock
+    const ponds = [{ c: [3.3, -18.5], rx: 2.6, ry: 1.55, k: 1 }, { c: [3.2, -25.3], rx: 2.3, ry: 1.35, k: 2 }, { c: [6.6, -28.0 + 1.0], rx: 1.0, ry: 0.7, k: 3 }];
+    const plots = [{ x0: 0.5, y0: -15.7, x1: 7.6, y1: -12.9, col: '#4c9a46' }, { x0: 0.5, y0: -22.6, x1: 7.6, y1: -20.9, col: '#6aa84f' }, { x0: 6.3, y0: -20.5, x1: 7.7, y1: -16.4, col: '#58a24a' }];   // vegetable beds
+    const sheds = [{ x0: 22.6, x1: 24.2, y0: -21.6, y1: -19.6, h: 0.7, col: '#8d97a3' }, { x0: 22.5, x1: 24.1, y0: -18.6, y1: -17.0, h: 0.62, col: '#7f8c9b' }, { x0: 22.7, x1: 24.2, y0: -15.6, y1: -14.2, h: 0.66, col: '#9aa3ad' }, { x0: 22.8, x1: 24.4, y0: -27.4, y1: -25.4, h: 0.74, col: '#8793a1' }, { x0: 8.8, x1: 10.2, y0: -27.6, y1: -26.1, h: 0.64, col: '#a4acb5' }];
+    const roads = [{ x0: WX - 0.8, x1: RX + 0.8, y0: yR0, y1: yR1 }, { x0: WX - 0.8, x1: WX + 0.8, y0: yR0, y1: -12.7 }, { x0: RX - 0.8, x1: RX + 0.8, y0: yR0, y1: -11.0 }];
+    const noTree = [[7.7, -29, 26.9, -23.0, 'road'], [10.3, -22.7, 21.9, -14.1], [0.3, -26.9, 5.9, -16.0], [0.3, -22.9, 8, -20.7], [0.3, -16, 7.8, -12.7], [10.8, -28, 20.4, -25.0], [22.4, -27.7, 24.6, -14.1, 'shed'], [8.6, -13.2, 17.4, -11.2], [WX - 1.2, -30, WX + 1.2, -11], [RX - 1.2, -30, RX + 1.2, -11], [17.4, -13.5, 25, -8.5]];
+    const trees = []; let sd = 7; const rnd = () => { sd = (Math.imul(sd, 1103515245) + 12345) >>> 0; return (sd >>> 8) / 16777216; };
+    for (let k = 0; k < 600 && trees.length < 30; k++) {
+      const x = 0.7 + rnd() * 25.2; const y = -D + 0.6 + rnd() * (D - 13.6); const bad = noTree.some(([a, b, c, d, t]) => t !== 'shed' && x > a && x < c && y > b && y < d) || (x > 22.4 && x < 24.6 && y > -27.7 && y < -14.1 && rnd() > 0.3);
+      if (!bad && !trees.some((q) => Math.hypot(q.x - x, q.y - y) < 1.1)) trees.push({ x, y, s: 0.85 + rnd() * 0.6 });
+    }
+    for (let x = 22.6; x < 24.5; x += 0.8) for (const y of [-23.0, -12.9]) if (!trees.some((q) => Math.hypot(q.x - x, q.y - y) < 0.7)) trees.push({ x, y, s: 1.0 });   // the grove along the east side
+    return { road: { x0: WX - 0.8, x1: RX + 0.8, y0: yR0, y1: yR1 }, roads, lot, coop, ponds, plots, sheds, trees, fence: { x0: 0.25, x1: XE - 0.3, y0: -D + 0.2, y1: -11.6 } };
+  })();
   const lanes = [
-    { x0: WX - 0.8, x1: RX - 0.8, y0: 10.9, y1: 12.3 },                                                     // the front road (two lanes): from the entrance east to the hospital road, west to the road beside the emergency building
+    { x0: WX - 0.8, x1: 12.2, y0: 10.9, y1: 11.5 }, { x0: 12.2, x1: RX - 0.8, y0: 10.9, y1: 12.3 },       // the front road: ONE lane (west-bound) in front of the name wall — the motorcycle parking stands between that lane and the wall — and two lanes from the entrance east to the hospital road
     { x0: 12.2, x1: 14.6, y0: 10.9, y1: 12.3 },                                                             // THE hospital entrance (cars only, one way IN, no barrier)
     { x0: RX - 0.8, x1: RX + 0.8, y0: rear.y[0], y1: 12.2 }, { x0: RX + 0.8, x1: XE - 0.1, y0: rear.y[0], y1: rear.y[1] },   // the hospital road (right) and the side exit
     { x0: 24.2, x1: RX - 0.8, y0: AY1 - 0.75, y1: AY1 + 0.75 }, { x0: 24.2, x1: RX - 0.8, y0: AY2 - 0.75, y1: AY2 + 0.75 },   // entrance 1 / 2 of the central car park
@@ -662,13 +681,14 @@ export function campusLayout() {
     { x0: WX + 0.8, x1: 10.2, y0: AW - 0.7, y1: AW + 0.7 }, { x0: 16.2, x1: 17.2, y0: AW - 0.7, y1: 11.5 },   // the emergency car park: west end → road beside the building · east end ← from the front road
     { x0: WX + 0.8, x1: 17.2, y0: -2.1, y1: -0.8 }, { x0: 16.0, x1: 17.2, y0: -12.7, y1: -2.1 }, { x0: WX + 0.8, x1: 17.2, y0: -12.7, y1: -11.4 },   // the ring road round the construction site (anticlockwise): south · east (between the site and the walkway) · north side
     { x0: 16.2, x1: 23.8, y0: 9.1, y1: 10.3, one: true }, { x0: 22.6, x1: 23.8, y0: 9.1, y1: 12.3, one: true },                  // the U-shaped ONE-WAY drop-off road of the outpatient building: up the east side, west across the front (under the canopy) and down the west leg (shared with the way into the emergency car park: one lane each way) into the front road
+    ...back.roads.map((r) => ({ ...r })),   // the back service road and its two links (road beside the emergency building · hospital road)
   ];
   const island = [16.2, 10.3, 22.6, 10.9];   // lawn inside the loop
   const aprons = [{ x0: gx - 1.2, x1: gx + 1.2, y0: 12.0, y1: ROADY + 0.02 }, { x0: WX - 0.8, x1: WX + 0.8, y0: 12.0, y1: ROADY + 0.02 }];   // [0] the only way in (entrance) · [1] exit onto the main road beside the emergency building
   // STAFF ONLY: ONE boom barrier on the hospital road on the RIGHT-hand side, past the outpatient building (leads to the central car park and the back exit).
   const gates = [{ x0: RX - 0.7, x1: RX + 0.7, y: -8.3, booth: RX + 0.95, dir: 1, name: 'E', sx: RX - 0.9, sw: 1.8, sz: 1.3 }];   // beside the outpatient building
   const gravel = { x0: 1.0, x1: 7.4, y0: -11.4, y1: 1.4, ent: [-6.4, -4.8] };   // gravel (ลูกรัง) car park, LEFT of the construction site (opens onto the road beside the emergency building)
-  const exits = []; const bikes = { x0: 10.0, x1: 16.0, y0: 8.9, y1: 10.8 };   // motorcycle parking: right after the car park in front of the emergency building, the hospital name sign beside it
+  const exits = []; const bikes = { x0: 9.75, x1: 12.15, y0: 11.6, y1: 12.32 };   // motorcycle parking: stuck right behind the hospital name wall (its back face is at y 12.33), between the exit driveway and the entrance — as in the street-view photos (bikes behind a low white rail beside the road)
   const sidePark = { x0: 6.9, x1: 7.95, y0: 4.7, y1: 8.4 };   // parking along the road beside the emergency building
   const canopy = { x0: main.door[0] - 1.9, x1: main.door[0] + 1.9, y0: 8.95, y1: 10.45, z: 0.95 };   // drive-through in front of the outpatient entrance: patient pick-up / drop-off
   const ring = { x0: 8.5, x1: 16.6, y0: -11.75, y1: -1.65 };   // the anticlockwise ring road (centre line)
@@ -695,12 +715,13 @@ export function campusLayout() {
     deckA: [[corr.xL + 0.3, corr.yj], [corr.ax, corr.yj], [corr.ax, corr.yS - 0.15]], deckB: [[corr.ax, corr.yj], [corr.xR - 0.25, corr.yj]], deckC: [[corr.ax, corr.yj], [corr.ax, corr.yj2]], deckD: [[corr.ax, corr.yj2], [corr.xR2 - 0.25, corr.yj2]],
     gA: [[corr.ax - hwA, corr.yj + gz], [corr.ax + gz, corr.yj + gz], [corr.ax + gz, corr.yS - 0.25]], gB: [[corr.ax + gz, corr.yj + gz], [corr.xR - 0.25, corr.yj + gz]], gC: [[corr.ax + gz, corr.yj + gz], [corr.ax + gz, corr.yj2 + gz]], gD: [[corr.ax + gz, corr.yj2 + gz], [corr.xR2 - 0.25, corr.yj2 + gz]],
     toEr: [[10.6, 4.05], [er.door[0] - 0.6, 4.05], [er.door[0] - 0.6, er.door[1] + 0.3]],
-    lotE: [[10.6, 8.6], [15.6, 8.6]], bikeW: [[10.6, 9.85], [15.4, 9.85]],
+    lotE: [[10.6, 8.6], [15.6, 8.6]], bikeW: [[10.6, 9.85], [15.4, 9.85]],   // (bikeW = the lawn walk where the motorcycle parking used to be)
+    
     inA: [[18.95, AY1], [corr.ax + gz, AY1], [corr.ax + gz, corr.yj2 + gz], [corr.xR2 - 0.25, corr.yj2 + gz]], inB: [[18.95, AY2], [corr.ax + gz, AY2], [corr.ax + gz, corr.yj2 + gz], [corr.xR2 - 0.25, corr.yj2 + gz]],   // from the car park along the ground walkway to the archway on the LEFT of ตึกแสงเดือน
-    s1: sp([[1.4, -2.2], [4.6, -2.2]]), s2: sp([[1.0, -3.4], [1.0, -0.5]]), s3: sp([[5.4, -3.4], [5.4, -0.5]]), s4: sp([[1.3, -0.5], [5.0, -0.5]]), s5: sp([[3.8, 3.3], [3.8, -0.5]]) };
+    s1: sp([[1.4, 2.45], [5.2, 2.45]]), s2: sp([[5.6, -2.2], [5.6, 2.3]]), s3: sp([[0.95, -3.4], [0.95, 0.6]]), s4: sp([[2.4, 2.6], [4.3, 2.6]]), s5: sp([[1.2, 3.3], [1.2, 0.0]]) };
   const fades = { deckA: [1, 1], gA: [1, 1], deckB: [0, 1], gB: [0, 1], deckD: [0, 1], gD: [0, 1], inA: [1, 1], inB: [1, 1], toEr: [1, 1] };   // [fade at the start, fade at the end]: people disappear into a door instead of walking through a wall
   const walk = { main: [[gx, main.door[1] + 0.9], [main.door[0], main.door[1] + 0.9], [main.door[0], main.door[1] + 0.1]], er: [[gx, 10.1], [12.7, 10.1], [12.7, 3.35], [er.door[0], 3.35], [er.door[0], er.door[1] + 0.3]] };   // (only the end point is used: where the website's visitors stand)
-  return { interior: false, rooms: [], wings: [], bld: { main, er }, towers, site, rear, sign, gravel, lanes, island, aprons, gates, exits, bikes, sidePark, canopy, ring, drives, humps, corr, paths, fades, walk, entry, gate: [gx, YE], sy: YE / 2, avenue: { x0: gx - 1.2, x1: gx + 1.2 },
+  return { interior: false, rooms: [], wings: [], bld: { main, er }, towers, site, rear, back, sign, gravel, lanes, island, aprons, gates, exits, bikes, sidePark, canopy, ring, drives, humps, corr, paths, fades, walk, entry, gate: [gx, YE], sy: YE / 2, avenue: { x0: gx - 1.2, x1: gx + 1.2 },
     campus: { x0: 0, y0: -D, x1: XE, y1: YE }, road: { w: H.ROAD, front: [GY - H.ROAD, GY], east: [GX - H.ROAD, GX], walk: H.WALK }, lots, world: { GX, GY, D } };
 }
 export const INT = { SIDE: 0.45, LOBBY: 2.3, ROOM_W: 2.0, ROOM_D: 2.0, GAP_X: 0.7, SP: 1.3, AVE: 2.4, AVE_GAP: 0.45, FRONT: 1.6, FRONT_ER: 2.6, EDGE: 0.3, MARGIN: 0.7 };
