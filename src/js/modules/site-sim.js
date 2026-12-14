@@ -612,7 +612,18 @@ export function mountSiteFloor(host, opts = {}) {
       box(cx - 0.05, cy + 0.2, 0.62, 0.42, 0.3, pal.desk); box(cx - 0.05, cy + 0.08, 0.4, 0.06, 0.34, lit ? shade(col, 1 + (blink ? 0.1 : 0)) : pal.screen, 0.3); box(cx - 0.05, cy + 0.2, 0.3, 0.16, 0.02, '#e2e8f0', 0.3);
       box(cx + 0.62, cy + 0.12, 0.24, 0.3, 0.2, '#cbd5e1'); box(cx + 0.84, cy + 0.12, 0.2, 0.3, 0.32, '#e2e8f0'); box(cx + 0.4, cy + 0.12, 0.2, 0.3, 0.12, '#94a3b8');   // podium 2 · 1 · 3
       box(cx + 0.84, cy + 0.12, 0.05, 0.05, 0.14, '#f59e0b', 0.32); disc(cx + 0.84, cy + 0.12, 0.54, tw * 0.07, '#fbbf24'); disc(cx + 0.84, cy + 0.12, 0.54, tw * 0.036, '#fde68a');
+      disc(cx - 0.62, cy + 0.42, 0.52, tw * 0.05, '#475569'); disc(cx - 0.62, cy + 0.42, 0.52, tw * 0.034, '#bae6fd');   // magnifier: tracking the folders
+      box(cx + 0.28, cy + 0.2, 0.16, 0.1, 0.16, '#f8fafc', 0.3); box(cx + 0.28, cy + 0.2, 0.16, 0.03, 0.05, '#ef4444', 0.46);   // deadline calendar
       person(cx - 0.05, cy + 0.62, '#ffffff', false, now, 0.95, 'head', 5, false);
+    } else if (th === 'repair') {   // ห้องซ่อมบำรุง / แจ้งซ่อม: tool pegboard + ticket board (แจ้ง→ซ่อม→เสร็จ), workbench with a device being fixed, red toolbox, status lamp, technician
+      box(cx, cy - 0.85, 1.8, 0.06, 0.9, '#cbd5e1', 0.4);
+      [['#ef4444', 0.5], ['#3b82f6', 0.62], ['#f59e0b', 0.42], ['#64748b', 0.56], ['#16a34a', 0.36]].forEach(([c, h], i) => { faceY(cx - 0.85 + i * 0.15, cx - 0.79 + i * 0.15, cy - 0.819, 0.5, 0.5 + h, c); faceY(cx - 0.87 + i * 0.15, cx - 0.77 + i * 0.15, cy - 0.819, 0.5 + h, 0.5 + h + 0.06, shade(c, 0.8)); });
+      [['#ef4444', 1.16], ['#f59e0b', 0.96], ['#16a34a', 0.76]].forEach(([c, z], i) => { faceY(cx + 0.02, cx + 0.8, cy - 0.819, z, z + 0.15, '#f1f5f9'); faceY(cx + 0.02, cx + 0.12, cy - 0.819, z, z + 0.15, c); for (let j = 0; j <= 2 - i; j++) faceY(cx + 0.2 + j * 0.18, cx + 0.32 + j * 0.18, cy - 0.818, z + 0.03, z + 0.12, c); });
+      box(cx - 0.4, cy + 0.2, 1.0, 0.44, 0.28, pal.desk); box(cx - 0.55, cy + 0.2, 0.34, 0.26, 0.2, '#f8fafc', 0.28); box(cx - 0.55, cy + 0.08, 0.2, 0.04, 0.1, lit ? (blink ? '#ef4444' : '#16a34a') : pal.screen, 0.34);   // device being repaired
+      box(cx - 0.12, cy + 0.2, 0.16, 0.2, 0.1, '#475569', 0.28); box(cx - 0.12, cy + 0.2, 0.05, 0.3, 0.05, '#94a3b8', 0.35);   // vise + wrench
+      box(cx + 0.55, cy + 0.3, 0.42, 0.26, 0.18, '#dc2626'); box(cx + 0.55, cy + 0.3, 0.22, 0.06, 0.06, '#7f1d1d', 0.18);   // toolbox
+      box(cx + 0.78, cy - 0.78, 0.1, 0.1, 0.14, lit ? (blink ? '#f59e0b' : '#16a34a') : '#64748b', 1.3);   // ticket status lamp
+      person(cx - 0.3, cy + 0.62, '#f59e0b', false, now, 0.95, 'head', 5, false);
     } else if (th === 'fte') {   // รายงานอัตรากำลัง (FTE): organisation chart on the back board, a desk with a rising headcount bar chart
       box(cx, cy - 0.8, 1.7, 0.06, 0.9, '#f8fafc', 0.4); faceY(cx - 0.2, cx + 0.2, cy - 0.769, 1.12, 1.26, col); faceY(cx - 0.02, cx + 0.02, cy - 0.769, 1.0, 1.12, '#94a3b8'); faceY(cx - 0.62, cx + 0.62, cy - 0.769, 0.98, 1.0, '#94a3b8');
       for (const x of [-0.62, 0, 0.62]) { faceY(cx + x - 0.02, cx + x + 0.02, cy - 0.769, 0.88, 0.98, '#94a3b8'); faceY(cx + x - 0.18, cx + x + 0.18, cy - 0.769, 0.74, 0.88, '#38bdf8'); }

@@ -5,10 +5,10 @@
 export const PAGE_COL = {
   'p:home': '#3758f9', 'p:dash': '#7c3aed', 'p:map': '#0891b2', 'p:ems': '#dc2626', 'p:check': '#16a34a', 'p:mile': '#d97706', 'p:cal': '#0b7a7c',
   'p:swap': '#be185d', 'p:report': '#64748b', 'p:admin': '#475569', 'p:form': '#c2410c', 'p:login': '#0f766e', 'p:page': '#3758f9', 'p:other': '#94a3b8',
-  'p:ethic': '#7c3aed', 'p:train': '#c2410c', 'p:eval': '#0b7a7c', 'p:staff': '#0891b2', 'p:doc': '#b45309', 'p:plan': '#16a34a', 'p:vaccine': '#0d9488',
+  'p:ethic': '#7c3aed', 'p:train': '#c2410c', 'p:eval': '#0b7a7c', 'p:staff': '#0891b2', 'p:doc': '#b45309', 'p:plan': '#16a34a', 'p:vaccine': '#0d9488', 'p:repair': '#ea580c',
 };
 /** A page the engine could not classify (p:page) takes the look of its SYSTEM's topic, so every room of a research-ethics system looks like ethics work, and so on. */
-export const TOPIC_ROOM = { ec: 'p:ethic', hrd: 'p:train', eval: 'p:eval', fte: 'p:staff', doc: 'p:doc', plan: 'p:plan', vaccine: 'p:vaccine' };
+export const TOPIC_ROOM = { ec: 'p:ethic', hrd: 'p:train', eval: 'p:eval', fte: 'p:staff', doc: 'p:doc', plan: 'p:plan', vaccine: 'p:vaccine', repair: 'p:repair' };
 export const roomColor = (kind) => PAGE_COL[kind] || PAGE_COL['p:page'];
 
 /**
@@ -140,7 +140,7 @@ export function drawRoom(g, kind, cx, cy, col, lit, now, theme = '') {
     case 'p:eval': {   // evaluation of work: shelf of portfolios, desk with folders in review, a trophy on a small podium
       box(cx - 0.45, cy - 0.58, 0.9, 0.36, 0.9, '#cbd5e1'); for (let k = 0; k < 4; k++) box(cx - 0.75 + k * 0.2, cy - 0.58, 0.14, 0.3, 0.2, ['#60a5fa', '#16a34a', '#f59e0b', col][k], 0.9);
       desk(cx - 0.1, cy + 0.3, 1.0, 0.5); box(cx - 0.3, cy + 0.3, 0.36, 0.26, 0.04, '#60a5fa', 0.3); box(cx - 0.3, cy + 0.3, 0.34, 0.24, 0.04, '#fbbf24', 0.34); box(cx + 0.1, cy + 0.3, 0.3, 0.04, 0.2, lit ? shade(col, 1 + 0.1 * blink) : pal.screen, 0.3);
-      box(cx + 0.65, cy - 0.15, 0.32, 0.32, 0.26, '#e2e8f0'); box(cx + 0.65, cy - 0.15, 0.06, 0.06, 0.16, '#f59e0b', 0.26); disc(cx + 0.65, cy - 0.15, 0.56, tw * 0.065, '#fbbf24'); disc(cx + 0.65, cy - 0.15, 0.56, tw * 0.033, '#fde68a'); break;
+      box(cx + 0.65, cy - 0.15, 0.32, 0.32, 0.26, '#e2e8f0'); box(cx + 0.65, cy - 0.15, 0.06, 0.06, 0.16, '#f59e0b', 0.26); disc(cx + 0.65, cy - 0.15, 0.56, tw * 0.065, '#fbbf24'); disc(cx + 0.65, cy - 0.15, 0.56, tw * 0.033, '#fde68a'); box(cx + 0.2, cy + 0.55, 0.16, 0.1, 0.16, '#f8fafc', 0.3); box(cx + 0.2, cy + 0.55, 0.16, 0.03, 0.05, '#ef4444', 0.46); disc(cx - 0.1, cy + 0.5, 0.42, tw * 0.05, '#475569'); disc(cx - 0.1, cy + 0.5, 0.42, tw * 0.034, '#bae6fd'); break;
     }
     case 'p:staff': {   // workforce / FTE: organisation chart on the wall, a desk with a rising bar chart
       board(cx, cy - 0.8, 1.7, 0.9, 0.4, '#f8fafc');
@@ -155,6 +155,12 @@ export function drawRoom(g, kind, cx, cy, col, lit, now, theme = '') {
       board(cx, cy - 0.8, 1.7, 0.9, 0.4, '#f8fafc');
       wall(cx - 0.72, front(cy - 0.8), 0.74, () => { rect(0, 0.66, 0.65, 0.07, col); rect(0.3, 0.52, 0.7, 0.07, '#f59e0b'); rect(0.55, 0.38, 0.55, 0.07, '#16a34a'); rect(0.2, 0.24, 0.5, 0.07, '#8b5cf6'); ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dc2626'; ctx.lineWidth = Math.max(1.5, u * 0.04); for (const r of [0.2, 0.12]) { ctx.beginPath(); ctx.arc(1.3 * u, -0.5 * u, r * u, 0, 7); ctx.stroke(); } ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(1.3 * u, -0.5 * u, 0.05 * u, 0, 7); ctx.fill(); });
       desk(cx, cy + 0.3, 1.3, 0.5); box(cx - 0.25, cy + 0.3, 0.45, 0.3, 0.03, '#334155', 0.3); box(cx + 0.3, cy + 0.25, 0.12, 0.12, 0.02, '#fde047', 0.3); box(cx + 0.45, cy + 0.38, 0.12, 0.12, 0.02, '#fb7185', 0.3); break;
+    }
+    case 'p:repair': {   // repair request: tool pegboard, workbench with a device being fixed, red toolbox, ticket status light
+      board(cx, cy - 0.8, 1.7, 0.9, 0.4, '#cbd5e1');
+      wall(cx - 0.75, front(cy - 0.8), 0.72, () => { [['#ef4444', 0.5], ['#3b82f6', 0.62], ['#f59e0b', 0.42], ['#64748b', 0.56]].forEach(([c, h], i) => rect(0.06 + i * 0.17, 0.05, 0.06, h, c)); rect(0.84, 0.5, 0.6, 0.1, '#ef4444'); rect(0.84, 0.34, 0.6, 0.1, '#f59e0b'); rect(0.84, 0.18, 0.6, 0.1, '#16a34a'); });
+      desk(cx - 0.2, cy + 0.3, 1.1, 0.45); box(cx - 0.35, cy + 0.3, 0.34, 0.26, 0.2, '#f8fafc', 0.3); box(cx - 0.35, cy + 0.3, 0.14, 0.04, 0.1, blink ? '#ef4444' : '#16a34a', 0.36); box(cx + 0.1, cy + 0.3, 0.12, 0.2, 0.1, '#475569', 0.3);
+      box(cx + 0.6, cy + 0.35, 0.4, 0.26, 0.16, '#dc2626'); box(cx + 0.6, cy + 0.35, 0.22, 0.05, 0.06, '#7f1d1d', 0.16); box(cx + 0.75, cy - 0.4, 0.1, 0.1, 0.16, blink ? '#f59e0b' : '#16a34a', 0.95); break;
     }
     case 'p:vaccine': {   // vaccines: cold-chain fridge, vial tray, a couch for the injection
       box(cx - 0.6, cy - 0.5, 0.5, 0.5, 1.15, '#e0f2fe'); faceY(cx - 0.84, cx - 0.36, cy - 0.248, 0.6, 0.64, '#93c5fd'); faceY(cx - 0.53, cx - 0.48, cy - 0.248, 0.7, 0.95, '#64748b'); faceY(cx - 0.53, cx - 0.48, cy - 0.248, 0.2, 0.45, '#64748b');

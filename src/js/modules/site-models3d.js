@@ -1,5 +1,5 @@
 // Procedural low-poly 3D models for the rotatable 3D view (site-3d.js). No files, no textures: every model is a handful of boxes / cylinders, built with three.js.
-// One function per system theme (site-engine THEMES): ems (SAND vehicles) · hrd · ec (research ethics) · vaccine · eval (performance follow-up / อวช.) · plan · dental · pt · doc · visit · fte · web (fallback).
+// One function per system theme (site-engine THEMES): ems (SAND vehicles) · hrd · ec (research ethics) · vaccine · eval (performance follow-up / อวช.) · repair (maintenance requests) · plan · dental · pt · doc · visit · fte · web (fallback).
 // Models stand on the point (0, 0, 0), about 3.4 × 3.4 units wide, the FRONT is +z. `build()` returns { group, tick(t, live) } — tick animates (blinking light bar …).
 // People: head, neck, torso, two arms, two legs — arms and legs swing while `walking`; the outfit follows the role (ROLE_LOOK of site-deco.js).
 
@@ -61,7 +61,19 @@ const MODELS = {
     B(g, 1.1, 0.7, 0.65, '#d9c7a6', -0.1, 0.08, 0.5); B(g, 0.62, 0.42, 0.05, '#0f172a', -0.1, 0.85, 0.28); B(g, 0.1, 0.18, 0.1, '#475569', -0.1, 0.78, 0.32); B(g, 0.5, 0.3, 0.02, '#22c55e', -0.1, 0.9, 0.31, { e: 0.35 });
     B(g, 0.56, 0.55, 0.56, '#cbd5e1', 0.72, 0.08, 0.15); B(g, 0.56, 0.9, 0.56, '#e2e8f0', 1.25, 0.08, 0.15); B(g, 0.56, 0.35, 0.56, '#94a3b8', 1.78, 0.08, 0.15);
     const cup = new THREE.Mesh(new THREE.LatheGeometry([[0.0, 0], [0.12, 0], [0.12, 0.06], [0.05, 0.1], [0.05, 0.3], [0.22, 0.52], [0.26, 0.6], [0.0, 0.6]].map(([x, y]) => new THREE.Vector2(x, y)), 14), k.M('#fbbf24', { r: 0.35 })); cup.position.set(1.25, 0.98, 0.15); cup.userData.keep = true; g.add(cup); B(g, 0.3, 0.06, 0.3, '#92400e', 1.25, 0.98, 0.15);
-    return { group: g, tick: (t) => { cup.rotation.y = t * 0.8; } };
+    B(g, 0.3, 0.04, 0.26, '#f8fafc', 0.35, 0.78, 0.82); B(g, 0.3, 0.05, 0.08, '#ef4444', 0.35, 0.82, 0.74);   // deadline calendar
+    const lens = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 8, 16), k.M('#475569')); lens.position.set(-1.05, 0.95, 0.5); lens.rotation.x = Math.PI / 2.4; g.add(lens); C(g, 0.025, 0.025, 0.3, '#475569', -0.9, 0.8, 0.62, {}, 0.6, 0.6);   // magnifier = tracking
+    return { group: g, tick: (t) => { cup.rotation.y = t * 0.8; lens.position.x = -1.05 + 0.06 * Math.sin(t * 1.2); } };
+  },
+  repair(k, col) {   // repair / maintenance: tool pegboard, ticket board (แจ้ง → ซ่อม → เสร็จ), workbench with a device being fixed, toolbox, status lamp
+    const { B, C, THREE } = k; const g = new THREE.Group(); B(g, 3.0, 1.9, 0.1, '#cbd5e1', 0.15, 0.12, -1.4);
+    [['#ef4444', 0.8], ['#3b82f6', 1.0], ['#f59e0b', 0.7], ['#64748b', 0.9], ['#16a34a', 0.6]].forEach(([c, h], i) => { B(g, 0.1, h, 0.06, c, -1.2 + i * 0.28, 0.75, -1.32); B(g, 0.2, 0.1, 0.06, '#475569', -1.2 + i * 0.28, 0.75 + h, -1.32); });
+    [['#ef4444', 1.55, 3], ['#f59e0b', 1.2, 2], ['#16a34a', 0.85, 1]].forEach(([c, y, n]) => { B(g, 1.3, 0.26, 0.05, '#f1f5f9', 0.75, y, -1.33); B(g, 0.16, 0.26, 0.06, c, 0.15, y, -1.32); for (let j = 0; j < n; j++) B(g, 0.22, 0.16, 0.06, c, 0.45 + j * 0.3, y + 0.05, -1.31); });
+    B(g, 1.8, 0.62, 0.8, '#d9c7a6', -0.5, 0.0, 0.4); B(g, 0.6, 0.4, 0.45, '#f8fafc', -0.9, 0.62, 0.4); const lcd = B(g, 0.4, 0.16, 0.04, '#16a34a', -0.9, 0.78, 0.64, { e: 0.8 });
+    B(g, 0.25, 0.2, 0.25, '#475569', -0.2, 0.62, 0.4); B(g, 0.08, 0.5, 0.08, '#94a3b8', 0.1, 0.62, 0.4, {}, 0.5); C(g, 0.12, 0.12, 0.05, '#94a3b8', 0.28, 1.0, 0.4, {}, 0, 0, 8);
+    B(g, 0.8, 0.4, 0.5, '#dc2626', 0.95, 0, 0.6); B(g, 0.5, 0.08, 0.1, '#7f1d1d', 0.95, 0.4, 0.6);
+    const lamp = B(g, 0.2, 0.2, 0.2, '#f59e0b', 1.35, 1.75, -1.3, { e: 0.8 }); B(g, 0.1, 0.14, 0.1, '#475569', 1.35, 1.6, -1.3);
+    return { group: g, tick: (t, live) => { const on = live && Math.floor(t * 3) % 2 === 0; lcd.material.emissiveIntensity = live ? (on ? 1.2 : 0.15) : 0.15; lamp.material.emissiveIntensity = live ? (on ? 1.4 : 0.1) : 0.1; } };
   },
   plan(k, col) {   // plan / KPI: bar chart board and a target
     const { B, C, THREE } = k; const g = new THREE.Group(); B(g, 2.6, 1.6, 0.1, '#f8fafc', 0, 0.5, -1.0); [0.5, 0.9, 0.7, 1.15].forEach((h, i) => B(g, 0.32, h, 0.1, i % 2 ? '#10b981' : col, -0.8 + i * 0.5, 0.6, -0.92));

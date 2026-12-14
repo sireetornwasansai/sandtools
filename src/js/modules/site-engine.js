@@ -33,7 +33,7 @@ function site(s) {
 export const THEMES = {
   ems: { icon: '🚑', label: 'ยานพาหนะ / รถพยาบาล' }, hrd: { icon: '🎓', label: 'ห้องอบรมบุคลากร' }, ec: { icon: '🔬', label: 'ห้องวิจัย / จริยธรรมการวิจัย' }, vaccine: { icon: '💉', label: 'ห้องวัคซีน' },
   dental: { icon: '🦷', label: 'ห้องทันตกรรม' }, pt: { icon: '🩺', label: 'ห้องกายภาพบำบัด' }, plan: { icon: '📊', label: 'ห้องแผนงาน / ยุทธศาสตร์' }, doc: { icon: '🗂️', label: 'ห้องสารบรรณ' },
-  visit: { icon: '🏠', label: 'เยี่ยมบ้าน / แผนที่' }, eval: { icon: '🏆', label: 'ห้องติดตามประเมินผลงาน (ยื่น อวช.)' }, fte: { icon: '📈', label: 'ห้องรายงานอัตรากำลัง (FTE)' }, web: { icon: '🌐', label: 'เว็บไซต์ / ระบบทั่วไป' },
+  repair: { icon: '🔧', label: 'ห้องซ่อมบำรุง / แจ้งซ่อม' }, visit: { icon: '🏠', label: 'เยี่ยมบ้าน / แผนที่' }, eval: { icon: '🏆', label: 'ห้องติดตามประเมินผลงาน (ยื่น อวช.)' }, fte: { icon: '📈', label: 'ห้องรายงานอัตรากำลัง (FTE)' }, web: { icon: '🌐', label: 'เว็บไซต์ / ระบบทั่วไป' },
 };
 const RULES = [
   ['eval', /อวช|อ\.ว\.ช|ประเมินผลงาน|ติดตามผลงาน|ยื่นผลงาน|portfolio|performance-?(eval|review|track)/], ['fte', /\bfte\b|อัตรากำลัง/], ['vaccine', /vaccin|วัคซีน|\bepi\b|immuniz/], ['dental', /dental|ทันต|ฟัน/], ['pt', /physio|กายภาพ|\bpt\b|pt-?station/],
@@ -44,6 +44,7 @@ const RULES = [
 export function themeOf(s) {
   const tag = (s.tags || []).map((t) => String(t).toLowerCase()).find((t) => t.startsWith('theme:')); if (tag && THEMES[tag.slice(6)]) return tag.slice(6);
   const text = `${(s.tags || []).join(' ')} ${s.name} ${hostOf(s.url)} ${s.key}`.toLowerCase();
+  if (/ซ่อม|บำรุง|repair|maint|helpdesk|ครุภัณฑ์|แจ้งเสีย/.test(text)) return 'repair';   // repair / maintenance system (checked before SAND)
   if (/\bsand\b/.test(text) && !/office|tool/.test(text)) return 'ems';   // SAND = fleet system (not "SAND Office Tools")
   for (const [id, re] of RULES) if (re.test(text)) return id;
   return 'web';
@@ -159,7 +160,7 @@ export function makeSample(days = 30, seed = 11) {
   const r = rng(seed); const prof = [1, 0, 0, 0, 1, 2, 4, 9, 16, 20, 18, 12, 9, 13, 17, 15, 11, 6, 4, 3, 2, 2, 1, 1];
   const defs = [['ระบบยานพาหนะ (SAND)', 'https://sand.example.org', 420, 1.0, 'ok'], ['ระบบพัฒนาบุคลากร HRD', 'https://hrd.example.org', 300, 1.2, 'ok'], ['จริยธรรมการวิจัย (EC)', 'https://ec.example.org', 150, 0.8, 'ok'],
     ['ห้องวัคซีน', 'https://vaccine.example.org', 90, 0.7, 'ok'], ['ระบบรายงาน FTE', 'https://fte.example.org', 260, 1.1, 'ok'], ['ระบบสารบรรณ', 'https://doc.example.org', 120, 0.9, 'ok'],
-    ['ระบบทันตกรรม', 'https://dental.example.org', 60, 0, 'silent'], ['ระบบกายภาพบำบัด', 'https://pt.example.org', 0, 0, 'idle']];
+    ['ระบบทันตกรรม', 'https://dental.example.org', 60, 0, 'silent'], ['ระบบกายภาพบำบัด', 'https://pt.example.org', 0, 0, 'idle'], ['ระบบแจ้งซ่อม', 'https://repair.example.org', 140, 1.1, 'ok']];
   const sites = defs.map(([name, url, perDay, trend, kind], i) => {
     const byHour = prof.map((w) => (kind === 'silent' ? (r(), 0) : Math.round(((w * perDay * days) / 160) * (0.8 + 0.4 * r())))); const pv = byHour.reduce((a, b) => a + b, 0);
     const prev = kind === 'silent' ? 120 : kind === 'idle' ? 0 : Math.round(pv / (trend === 0 ? 1 : trend)); return site({ key: `demo${i}`, name, url, status: 'active', track: true, pv, prev, uv: Math.round(pv * 0.42), realtime: pv ? Math.round(r() * 4) : 0, last: '', byHour });
@@ -179,13 +180,13 @@ export const PAGE_KINDS = {
   'p:page': { icon: '📄', label: 'หน้าทั่วไป' }, 'p:other': { icon: '📦', label: 'หน้าอื่นๆ รวมกัน' },
   // pages of the other systems (the room looks like the TOPIC of the page): research ethics · training · evaluation of work · workforce · letters · plans · vaccines
   'p:ethic': { icon: '⚖️', label: 'พิจารณาจริยธรรม / โครงการวิจัย' }, 'p:train': { icon: '🎓', label: 'อบรม / หลักสูตร' }, 'p:eval': { icon: '🏆', label: 'ประเมินผลงาน' },
-  'p:staff': { icon: '👥', label: 'อัตรากำลัง / บุคลากร' }, 'p:doc': { icon: '🗂️', label: 'หนังสือ / สารบรรณ' }, 'p:plan': { icon: '🎯', label: 'แผนงาน / ยุทธศาสตร์' }, 'p:vaccine': { icon: '💉', label: 'วัคซีน' },
+  'p:staff': { icon: '👥', label: 'อัตรากำลัง / บุคลากร' }, 'p:doc': { icon: '🗂️', label: 'หนังสือ / สารบรรณ' }, 'p:plan': { icon: '🎯', label: 'แผนงาน / ยุทธศาสตร์' }, 'p:vaccine': { icon: '💉', label: 'วัคซีน' }, 'p:repair': { icon: '🔧', label: 'แจ้งซ่อม / ซ่อมบำรุง' },
 };
 export const kindMeta = (k) => THEMES[k] || PAGE_KINDS[k] || PAGE_KINDS['p:page'];
 
 // Order matters: the first rule that matches the last path segment wins. "ems" must not match inside words such as "carsystemsansai".
 const PAGE_RULES = [
-  ['p:login', /login|signin|เข้าสู่ระบบ|auth/], ['p:ems', /(^|[^a-z])ems/], ['p:dash', /dashboard|summary|overview|สรุป|แดชบอร์ด/], ['p:map', /map|route|แผนที่|เส้นทาง/],
+  ['p:login', /login|signin|เข้าสู่ระบบ|auth/], ['p:repair', /repair|maint|helpdesk|ซ่อม|บำรุง|ครุภัณฑ์|แจ้งเสีย/], ['p:ems', /(^|[^a-z])ems/], ['p:dash', /dashboard|summary|overview|สรุป|แดชบอร์ด/], ['p:map', /map|route|แผนที่|เส้นทาง/],
   ['p:mile', /mile|odometer|ไมล์/], ['p:check', /check|inspect|ตรวจ/], ['p:cal', /table|schedule|calendar|roster|ตาราง|ปฏิทิน/], ['p:swap', /swap|exchange|แลก|สลับ/],
   ['p:ethic', /ethic|\birb\b|committee|reviewer|protocol|proposal|research|จริยธรรม|วิจัย|กรรมการ|โครงร่าง|พิจารณา|รับรอง|ผู้วิจัย/], ['p:train', /train|course|class|certificate|อบรม|หลักสูตร|ใบรับรอง|วิทยากร/],
   ['p:eval', /award|portfolio|assess|evaluat|อวช|ประเมิน|ผลงาน/], ['p:staff', /\bfte\b|staff|personnel|employee|workforce|บุคลากร|อัตรากำลัง|ตำแหน่ง/], ['p:doc', /(^|[^a-z])docs?([^a-z]|$)|document|letter|memo|registry|saraban|หนังสือ|สารบรรณ|ลงรับ/],
@@ -565,7 +566,7 @@ export function headStand(d, rank) { const q = rank % 6; return [d.hall.cx + ((q
  *  Every length is a clear space, so rooms never touch (GAP_X between neighbours in a row). */
 export const HOSP = { X0: 0.4, Y0: 0.4, BLD: 5.2, YARD: 0.8, ROOM_W: 2.0, ROOM_D: 2.0, GAP_X: 0.7, SP: 1.3, AVE: 2.4, AVE_GAP: 0.45, SIDE: 0.4, WALK: 0.4, ROAD: 2.2, MIN_COLS: 2 };
 export const HOSP_GROUPS = [
-  { id: 'admin', name: 'บริหารทั่วไป', icon: '🏢', col: '#0369a1', side: -1, themes: ['ems', 'fte', 'doc', 'web'] },
+  { id: 'admin', name: 'บริหารทั่วไป', icon: '🏢', col: '#0369a1', side: -1, themes: ['ems', 'repair', 'fte', 'doc', 'web'] },
   { id: 'quality', name: 'พัฒนาคุณภาพ', icon: '🩺', col: '#0f766e', side: 1, themes: ['hrd', 'ec', 'vaccine', 'plan', 'eval', 'dental', 'pt', 'visit'] },
 ];
 /** Which wing a project belongs to: a `group:admin` / `group:quality` tag wins, otherwise its theme (vehicle · FTE · documents · websites → general administration; HRD · EC · vaccine · clinics · plans → quality development). */
