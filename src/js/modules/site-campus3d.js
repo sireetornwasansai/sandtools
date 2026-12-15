@@ -29,8 +29,13 @@ export function buildCampus(kit, opt = {}) {
   const hip = (g, x0, y0, x1, y1, rh, col, z0) => { const m = new THREE.Mesh(new THREE.ConeGeometry(Math.SQRT1_2, rh, 4), M(col)); m.rotation.y = Math.PI / 4; m.scale.set(Math.abs(x1 - x0) * 1.04, 1, Math.abs(y1 - y0) * 1.04); m.position.set(X((x0 + x1) / 2), z0 + rh / 2, (y0 + y1) / 2); g.add(m); return m; };
   /** gable roof (ridge along x) */
   const gable = (g, x0, y0, x1, y1, rh, col, z0) => { const w = Math.abs(x1 - x0); const d = Math.abs(y1 - y0); const sh = new THREE.Shape(); sh.moveTo(-d / 2 - 0.08, 0); sh.lineTo(d / 2 + 0.08, 0); sh.lineTo(0, rh); sh.closePath(); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: w + 0.1, bevelEnabled: false }), M(col)); m.rotation.y = Math.PI / 2; m.position.set(X(x0) - 0.05, z0, (y0 + y1) / 2); g.add(m); return m; };
-  const tree = (g, x, y, s = 1, k = 0) => { C(g, 0.07 * s, 0.1 * s, 0.4 * s, '#7c5a3a', X(x), 0, y, {}, 0, 0, 6); const c = new THREE.Mesh(new THREE.ConeGeometry(0.42 * s, 1.1 * s, 7), M(k % 3 ? '#3f9b5a' : '#2f7d4b')); c.position.set(X(x), 0.4 * s + 0.55 * s, y); g.add(c); const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.32 * s, 0.8 * s, 7), M(k % 3 ? '#4cae68' : '#3b8f58')); c2.position.set(X(x), 0.4 * s + 1.15 * s, y); g.add(c2); };
-  const bush = (g, x, y, s = 0.3) => { const m = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), M('#4c9a46')); m.position.set(X(x), s * 0.8, y); m.scale.y = 0.8; g.add(m); };
+  const LEAF = ['#3f7d3a', '#4a8a40', '#356f33', '#55953f', '#2f6b3a'];
+  const tree = (g, x, y, s = 1, k = 0) => {   // trunk + a round crown of three blobs (broadleaf), every third one a conifer
+    if (k % 3 === 0) { C(g, 0.06 * s, 0.09 * s, 0.4 * s, '#6b4f33', X(x), 0, y, {}, 0, 0, 6); for (let q = 0; q < 3; q++) { const c = new THREE.Mesh(new THREE.ConeGeometry((0.44 - q * 0.1) * s, (0.8 - q * 0.1) * s, 8), M(LEAF[(k + q) % 5])); c.position.set(X(x), (0.4 + 0.36 * q + 0.35) * s, y); g.add(c); } return; }
+    C(g, 0.07 * s, 0.11 * s, 0.7 * s, '#6b4f33', X(x), 0, y, {}, 0, 0, 6);
+    for (const [dx, dy, dz, r] of [[0, 1.05, 0, 0.5], [0.28, 0.85, 0.12, 0.36], [-0.26, 0.9, -0.14, 0.38]]) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 1), M(LEAF[(k + Math.round(dx * 10) + 5) % 5])); b.position.set(X(x) + dx * s, dy * s, y + dz * s); b.scale.y = 0.85; g.add(b); }
+  };
+  const bush = (g, x, y, s = 0.3) => { const m = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), M('#3f7f3a')); m.position.set(X(x), s * 0.8, y); m.scale.y = 0.8; g.add(m); };
   const lamp = (g, x, y, h = 1.25) => { C(g, 0.03, 0.04, h, '#64748b', X(x), 0, y, {}, 0, 0, 6); wb(g, 0.22, 0.05, 0.1, '#e2e8f0', X(x), h, y); };
   const car = (g, x, y, col, along = 'y', yaw = 0) => {   // a small car; `along` = the way its length points
     const c = new THREE.Group(); c.position.set(X(x), 0, y); if (along === 'x') c.rotation.y = Math.PI / 2; else c.rotation.y = yaw;
@@ -68,28 +73,31 @@ export function buildCampus(kit, opt = {}) {
 
   /* ================================================================ ground, roads */
   const { XE, YE } = CAMPUS; const D = CAMPUS.D; const GX = L.world.GX; const GY = L.world.GY; const x0c = -1.0; const x1c = GX + 1.0; const y0c = -D - 1.0; const y1c = GY + 1.0;
-  bx(stat, x0c, y0c, x1c, y1c, 0.1, '#8fdc6a', -0.1);                                       // lawn base
-  bx(stat, -0.1, -D, XE, YE, 0.04, '#7ccf5a', -0.02);                                        // the campus itself
+  bx(stat, x0c, y0c, x1c, y1c, 0.1, '#6f9f4a', -0.1);                                       // lawn base
+  bx(stat, -0.1, -D, XE, YE, 0.04, '#71a64d', -0.02);                                        // the campus itself
+  { const c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d'); q.fillStyle = '#6f9f4a'; q.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { const v = hash(i, 3); q.fillStyle = v < 0.33 ? 'rgba(40,90,30,.28)' : v < 0.66 ? 'rgba(150,190,80,.25)' : 'rgba(30,70,25,.18)'; q.fillRect(hash(i, 7) * 256, hash(i, 11) * 256, 2 + hash(i, 5) * 3, 2 + hash(i, 13) * 3); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((x1c - x0c) / 3.2, (y1c - y0c) / 3.2); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texs.push(t);
+    const gm = new THREE.Mesh(new THREE.PlaneGeometry(x1c - x0c, y1c - y0c), new THREE.MeshStandardMaterial({ map: t, roughness: 1 })); gm.rotation.x = -Math.PI / 2; gm.position.set(X((x0c + x1c) / 2), 0.022, (y0c + y1c) / 2); gm.userData.ground = true; root.add(gm); }
   const [fy0, fy1] = L.road.front; const [ex0, ex1] = L.road.east;
-  bx(stat, x0c, fy0, x1c, fy1, 0.04, '#4b5563', 0); bx(stat, ex0, y0c, ex1, y1c, 0.04, '#4b5563', 0);                            // public roads: front + east
+  bx(stat, x0c, fy0, x1c, fy1, 0.04, '#3a414b', 0); bx(stat, ex0, y0c, ex1, y1c, 0.04, '#3a414b', 0);                            // public roads: front + east
   for (let x = x0c + 0.4; x < ex0 - 0.8; x += 1.8) flat(stat, x, (fy0 + fy1) / 2 - 0.04, x + 0.9, (fy0 + fy1) / 2 + 0.04, '#f8fafc', 0.05);
   for (let y = y0c + 0.4; y < fy0 - 0.8; y += 1.8) flat(stat, (ex0 + ex1) / 2 - 0.04, y, (ex0 + ex1) / 2 + 0.04, y + 0.9, '#f8fafc', 0.05);
   bx(stat, x0c, YE, ex0, fy0, 0.05, '#e5e7eb', 0); bx(stat, ex1 - 0.9, YE - 0.4, ex1, y0c, 0.05, '#e5e7eb', 0);                      // pavements
-  for (const l of L.lanes) { flat(stat, l.x0, l.y0, l.x1, l.y1, '#6b7280', 0.03, 0.03); }                                           // campus lanes
+  for (const l of L.lanes) { flat(stat, l.x0, l.y0, l.x1, l.y1, '#4f5762', 0.03, 0.03); }                                           // campus lanes
   for (const l of L.lanes) { if (l.x1 - l.x0 > l.y1 - l.y0) { const my = (l.y0 + l.y1) / 2; for (let x = l.x0 + 0.3; x < l.x1 - 0.5; x += 1.3) flat(stat, x, my - 0.025, x + 0.55, my + 0.025, '#fde68a', 0.07, 0.01); } else { const mx = (l.x0 + l.x1) / 2; for (let y = l.y0 + 0.3; y < l.y1 - 0.5; y += 1.3) flat(stat, mx - 0.025, y, mx + 0.025, y + 0.55, '#fde68a', 0.07, 0.01); } }
-  for (const a of L.aprons) flat(stat, a.x0, a.y0, a.x1, a.y1, '#6b7280', 0.035, 0.03);
-  const isl = L.island; flat(stat, isl[0], isl[1], isl[2], isl[3], '#5fd05d', 0.04, 0.05); tree(stat, (isl[0] + isl[2]) / 2, (isl[1] + isl[3]) / 2, 0.8); bush(stat, isl[0] + 0.5, (isl[1] + isl[3]) / 2); bush(stat, isl[2] - 0.5, (isl[1] + isl[3]) / 2);
-  for (const h of L.humps) { const hw = h.w / 2; B(stat, h.w, h.h, h.len, '#6b7280', X(h.x), 0.03, h.y0 + h.len / 2); for (let k = 0; k < 5; k++) B(stat, 0.2, 0.005, h.len, k % 2 ? '#facc15' : '#1f2937', X(h.x - hw + 0.25 + k * (h.w - 0.5) / 4), 0.03 + h.h, h.y0 + h.len / 2); }
+  for (const a of L.aprons) flat(stat, a.x0, a.y0, a.x1, a.y1, '#4f5762', 0.035, 0.03);
+  const isl = L.island; flat(stat, isl[0], isl[1], isl[2], isl[3], '#5f9e48', 0.04, 0.05); tree(stat, (isl[0] + isl[2]) / 2, (isl[1] + isl[3]) / 2, 0.8); bush(stat, isl[0] + 0.5, (isl[1] + isl[3]) / 2); bush(stat, isl[2] - 0.5, (isl[1] + isl[3]) / 2);
+  for (const h of L.humps) { const hw = h.w / 2; B(stat, h.w, h.h, h.len, '#4f5762', X(h.x), 0.03, h.y0 + h.len / 2); for (let k = 0; k < 5; k++) B(stat, 0.2, 0.005, h.len, k % 2 ? '#facc15' : '#1f2937', X(h.x - hw + 0.25 + k * (h.w - 0.5) / 4), 0.03 + h.h, h.y0 + h.len / 2); }
 
   /* ================================================================ car parks */
   for (const lot of L.lots) {
-    flat(stat, lot.x0, lot.y0, lot.x1, lot.y1, '#7b8794', 0.03, 0.03);
+    flat(stat, lot.x0, lot.y0, lot.x1, lot.y1, '#59616c', 0.03, 0.03);
     lot.rows.forEach((ry, ri) => {
       for (let x = lot.x0 + 0.1; x < lot.x1 - 0.5; x += 0.72) flat(stat, x, ry, x + 0.03, ry + 1.05, '#f8fafc', 0.06, 0.01);
       for (let x = lot.x0 + 0.38, k = 0; x < lot.x1 - 0.3; x += 0.72, k++) { const r = hash(Math.round(x * 10), Math.round(ry * 10)); if (r < 0.28) continue; if (lot.ems && ri === lot.emsAt) continue; car(stat, x, ry + 0.53, CAR_COLS[Math.floor(r * 97) % CAR_COLS.length]); }
     });
   }
-  const sp = L.sidePark; flat(stat, sp.x0, sp.y0, sp.x1, sp.y1, '#7b8794', 0.03, 0.03); for (let y = sp.y0 + 0.4; y < sp.y1 - 0.4; y += 0.78) if (hash(y * 7) > 0.3) car(stat, (sp.x0 + sp.x1) / 2, y, CAR_COLS[Math.floor(hash(y) * 97) % 10]);
+  const sp = L.sidePark; flat(stat, sp.x0, sp.y0, sp.x1, sp.y1, '#59616c', 0.03, 0.03); for (let y = sp.y0 + 0.4; y < sp.y1 - 0.4; y += 0.78) if (hash(y * 7) > 0.3) car(stat, (sp.x0 + sp.x1) / 2, y, CAR_COLS[Math.floor(hash(y) * 97) % 10]);
   const bk = L.bikes; flat(stat, bk.x0, bk.y0 - 0.05, bk.x1, bk.y1, '#9ca3af', 0.04, 0.03);    // motorcycle parking, right behind the name wall
   for (let r = 0; r < 2; r++) for (let x = bk.x0 + 0.2; x < bk.x1 - 0.1; x += 0.28) { if (hash(x * 13, r) < 0.1) continue; const y = r ? bk.y1 - 0.2 : bk.y0 + 0.27; const col = CAR_COLS[Math.floor(hash(x * 5, r + 3) * 97) % 10]; B(stat, 0.09, 0.14, 0.34, col, X(x), 0.06, y); B(stat, 0.1, 0.05, 0.12, '#111827', X(x), 0.2, y - 0.03); B(stat, 0.04, 0.12, 0.04, '#94a3b8', X(x), 0.2, y + 0.12); }
   bx(stat, bk.x0, bk.y1 - 0.03, bk.x1, bk.y1 + 0.02, 0.1, '#f8fafc', 0.03);                    // the low white rail
@@ -108,11 +116,11 @@ export function buildCampus(kit, opt = {}) {
   }
   { // outpatient building (อาคารผู้ป่วยนอก): tall middle block + a 3-floor wing each side, canopy over the drive-through
     const wwd = 2.2; bx(stat, main.x0, main.y0, main.x0 + wwd, main.y1, 3.4, '#eef2f7'); bx(stat, main.x1 - wwd, main.y0, main.x1, main.y1, 3.4, '#eef2f7'); bx(stat, main.x0 + wwd, main.y0, main.x1 - wwd, main.y1, main.h, '#f8fafc');
-    for (const [a, b, h] of [[main.x0 - 0.08, main.x0 + wwd + 0.08, 3.4], [main.x1 - wwd - 0.08, main.x1 + 0.08, 3.4], [main.x0 + wwd - 0.08, main.x1 - wwd + 0.08, main.h]]) bx(stat, a, main.y0 - 0.08, b, main.y1 + 0.08, 0.14, '#14b8a6', h);
+    for (const [a, b, h] of [[main.x0 - 0.08, main.x0 + wwd + 0.08, 3.4], [main.x1 - wwd - 0.08, main.x1 + 0.08, 3.4], [main.x0 + wwd - 0.08, main.x1 - wwd + 0.08, main.h]]) bx(stat, a, main.y0 - 0.08, b, main.y1 + 0.08, 0.14, '#2b9a8e', h);
     facade(stat, main.x0, main.y0, main.x0 + wwd, main.y1, 3, 1.1, 0.2); facade(stat, main.x1 - wwd, main.y0, main.x1, main.y1, 3, 1.1, 0.2); facade(stat, main.x0 + wwd, main.y0, main.x1 - wwd, main.y1, 5, 1.0, 0.2, '#9ec9e8', 0.66, 0.38);
     for (let i = 0; i < 3; i++) { const cc = main.x0 + wwd + 0.9 + i * 1.2; cyl(stat, 0.05, 1.6, '#cbd5e1', cc, main.y1 + 0.0, 0); }
     B(stat, 2.4, 1.55, 0.06, '#7dd3fc', X(main.door[0]), 0.0, main.y1 + 0.04);
-    const cp = L.canopy; bx(stat, cp.x0, cp.y0, cp.x1, cp.y1, 0.1, '#14b8a6', 1.55); for (const [x, y] of [[cp.x0 + 0.12, cp.y0 + 0.12], [cp.x1 - 0.12, cp.y0 + 0.12], [cp.x0 + 0.12, cp.y1 - 0.12], [cp.x1 - 0.12, cp.y1 - 0.12]]) cyl(stat, 0.06, 1.55, '#cbd5e1', x, y, 0, 8);
+    const cp = L.canopy; bx(stat, cp.x0, cp.y0, cp.x1, cp.y1, 0.1, '#2b9a8e', 1.55); for (const [x, y] of [[cp.x0 + 0.12, cp.y0 + 0.12], [cp.x1 - 0.12, cp.y0 + 0.12], [cp.x0 + 0.12, cp.y1 - 0.12], [cp.x1 - 0.12, cp.y1 - 0.12]]) cyl(stat, 0.06, 1.55, '#cbd5e1', x, y, 0, 8);
     board(stat, HOSPITAL_NAME, 3.0, 0.5, main.door[0], main.y1 + 0.06, main.h + 0.0, '#0f766e', '#ffffff'); stat.children[stat.children.length - 1].position.y = main.h + 0.4;
     B(stat, 0.3, 0.9, 0.12, '#ef4444', X(main.door[0]), main.h + 0.55, main.y1 - 0.3); B(stat, 0.9, 0.3, 0.12, '#ef4444', X(main.door[0]), main.h + 0.85, main.y1 - 0.3);
     tag('อาคารผู้ป่วยนอก', main.c[0], main.c[1], main.h + 2.3);
@@ -182,7 +190,7 @@ export function buildCampus(kit, opt = {}) {
   { const d = bk2.dorm; bx(stat, d.x0, d.y0, d.x1, d.y1, d.h, '#e9d5ff'); bx(stat, d.x0 - 0.08, d.y0 - 0.08, d.x1 + 0.08, d.y1 + 0.08, 0.14, '#7c3aed', d.h); facade(stat, d.x0, d.y0, d.x1, d.y1, 4, 0.62, 0.12, '#93c5fd', 0.8, 0.4);
     for (const x of [d.x0 + 1.0, d.x0 + 2.0]) cyl(stat, 0.28, 0.5, '#94a3b8', x, d.y0 + 0.9, d.h + 0.14, 10); bx(stat, d.x1 - 2.2, d.y0 + 0.6, d.x1 - 1.2, d.y0 + 1.4, 0.4, '#cbd5e1', d.h + 0.14);
     board(stat, d.name, 1.5, 0.4, (d.x0 + d.x1) / 2, d.y1 + 0.05, d.h - 0.35, '#7c3aed', '#ffffff'); tag('หอพัก', (d.x0 + d.x1) / 2, (d.y0 + d.y1) / 2, d.h + 1.6, '#7c3aed'); }
-  { const c = bk2.coop; bx(stat, c.x0, c.y0, c.x1, c.y1, c.h, '#e8eef5'); gable(stat, c.x0 - 0.1, c.y0, c.x1 + 0.1, c.y1, 0.7, '#4b5563', c.h); bx(stat, c.x0 + 0.1, c.y1, c.x1 - 0.1, c.y1 + 0.05, 0.18, '#16a34a', 0.9);   // dairy co-op (moved to the west)
+  { const c = bk2.coop; bx(stat, c.x0, c.y0, c.x1, c.y1, c.h, '#e8eef5'); gable(stat, c.x0 - 0.1, c.y0, c.x1 + 0.1, c.y1, 0.7, '#3a414b', c.h); bx(stat, c.x0 + 0.1, c.y1, c.x1 - 0.1, c.y1 + 0.05, 0.18, '#16a34a', 0.9);   // dairy co-op (moved to the west)
     for (let x = c.x0 + 0.5; x < c.x1 - 0.4; x += 1.2) B(stat, 0.55, 0.5, 0.05, '#9ec9e8', X(x), 0.5, c.y1 + 0.03); B(stat, 0.9, 0.9, 0.05, '#7dd3fc', X(c.x0 + 0.5), 0, c.y1 + 0.03);
     for (const x of [c.x1 + 0.45, c.x1 + 1.25]) { cyl(stat, 0.35, 1.9, '#e5e7eb', x, c.y0 + 0.6, 0, 12); cone(stat, 0.38, 0.3, '#9ca3af', x, c.y0 + 0.6, 1.9, 12); }   // silos
     const tk = new THREE.Group(); tk.position.set(X(c.x0 + 2.0), 0, c.y1 + 0.9); tk.rotation.y = Math.PI / 2; stat.add(tk); B(tk, 0.5, 0.18, 1.5, '#475569', 0, 0.1, 0); C(tk, 0.28, 0.28, 1.2, '#e5e7eb', 0, 0.3, -0.1, {}, Math.PI / 2, 0, 12); B(tk, 0.5, 0.4, 0.4, '#16a34a', 0, 0.12, 0.8);   // milk tanker
@@ -190,8 +198,8 @@ export function buildCampus(kit, opt = {}) {
   for (const p of bk2.ponds) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28), M('#5aa9d6')); m.rotation.x = -Math.PI / 2; m.scale.set(p.rx, p.ry, 1); m.position.set(X(p.c[0]), 0.05, p.c[1]); stat.add(m); const r = new THREE.Mesh(new THREE.RingGeometry(0.98, 1.1, 28), M('#8a7a55')); r.rotation.x = -Math.PI / 2; r.scale.set(p.rx, p.ry, 1); r.position.set(X(p.c[0]), 0.055, p.c[1]); stat.add(r);
     for (let k = 0; k < 4; k++) { const rx = p.c[0] + (hash(k, p.k) - 0.5) * p.rx * 2.1; B(stat, 0.03, 0.4, 0.03, '#6b8e3a', X(rx), 0.05, p.c[1] + p.ry * (k % 2 ? 1.05 : -1.05)); } }   // ponds + reeds
   for (const p of bk2.plots) { bx(stat, p.x0, p.y0, p.x1, p.y1, 0.05, '#7a5a3a', 0); for (let y = p.y0 + 0.2; y < p.y1 - 0.1; y += 0.34) bx(stat, p.x0 + 0.12, y, p.x1 - 0.12, y + 0.16, 0.09, p.col, 0.05); }   // vegetable beds
-  for (const s of bk2.sheds) { bx(stat, s.x0, s.y0, s.x1, s.y1, s.h, s.col); gable(stat, s.x0 - 0.05, s.y0, s.x1 + 0.05, s.y1, 0.3, '#6b7280', s.h); }
-  flat(stat, bk2.lot.x0, bk2.lot.y0, bk2.lot.x1, bk2.lot.y1, '#7b8794', 0.03, 0.03); for (let x = bk2.lot.x0 + 0.5; x < bk2.lot.x1 - 0.3; x += 0.72) if (hash(x * 3, 9) > 0.3) car(stat, x, bk2.lot.rows[0] + 0.1, CAR_COLS[Math.floor(hash(x, 4) * 97) % 10]);
+  for (const s of bk2.sheds) { bx(stat, s.x0, s.y0, s.x1, s.y1, s.h, s.col); gable(stat, s.x0 - 0.05, s.y0, s.x1 + 0.05, s.y1, 0.3, '#4f5762', s.h); }
+  flat(stat, bk2.lot.x0, bk2.lot.y0, bk2.lot.x1, bk2.lot.y1, '#59616c', 0.03, 0.03); for (let x = bk2.lot.x0 + 0.5; x < bk2.lot.x1 - 0.3; x += 0.72) if (hash(x * 3, 9) > 0.3) car(stat, x, bk2.lot.rows[0] + 0.1, CAR_COLS[Math.floor(hash(x, 4) * 97) % 10]);
   for (const t of bk2.trees) tree(stat, t.x, t.y, t.s, Math.round(t.x * 3));
   { const f = bk2.fence; const rail = (a, b, c, d) => { bx(stat, a, b, c, d, 0.03, '#94a3b8', 0.4); bx(stat, a, b, c, d, 0.03, '#94a3b8', 0.12); }; const [gx0, gx1] = [bk2.exit.x0, bk2.exit.x1];   // wire fence round the back and the west edge (a gap at the exit)
     rail(f.x0, f.y0, f.x0 + 0.03, f.y1); rail(f.x0, f.y0, gx0, f.y0 + 0.03); rail(gx1, f.y0, f.x1, f.y0 + 0.03); for (let y = f.y0; y < f.y1; y += 1.4) B(stat, 0.05, 0.5, 0.05, '#64748b', X(f.x0), 0, y); for (let x = f.x0; x < f.x1; x += 1.4) if (x < gx0 - 0.2 || x > gx1 + 0.2) B(stat, 0.05, 0.5, 0.05, '#64748b', X(x), 0, f.y0); }
@@ -211,7 +219,7 @@ export function buildCampus(kit, opt = {}) {
 
   /* ================================================================ colour + life: flowers, flag, pavilion, fountain, people, clouds, birds, butterflies */
   const FLOWER = ['#ff5ea8', '#ffd93b', '#ff7a3d', '#ffffff', '#c084fc', '#ff4d4d'];
-  const bed = (x0, y0, x1, y1, n, seed) => { for (let i = 0; i < n; i++) { const x = x0 + hash(i, seed) * (x1 - x0); const y = y0 + hash(i, seed + 5) * (y1 - y0); const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 5), M(FLOWER[Math.floor(hash(i, seed + 9) * 6)])); m.position.set(X(x), 0.1, y); stat.add(m); B(stat, 0.02, 0.07, 0.02, '#3f9b3a', X(x), 0.03, y); } };
+  const bed = (x0, y0, x1, y1, n, seed) => { for (let i = 0; i < n; i++) { const x = x0 + hash(i, seed) * (x1 - x0); const y = y0 + hash(i, seed + 5) * (y1 - y0); const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), M(FLOWER[Math.floor(hash(i, seed + 9) * 6)])); m.position.set(X(x), 0.1, y); stat.add(m); B(stat, 0.02, 0.07, 0.02, '#3f9b3a', X(x), 0.03, y); } };
   bed(0.6, YE - 1.0, 8.0, YE - 0.45, 46, 1); bed(15.2, YE - 1.0, 23.5, YE - 0.45, 40, 2); bed(1.0, 3.0, 7.0, 10.5, 40, 3); bed(9.8, 8.9, 16.0, 10.7, 30, 4); bed(isl[0] + 0.2, isl[1] + 0.1, isl[2] - 0.2, isl[3] - 0.1, 20, 5); bed(bk2.lot.x0, -13.6, 17, -12.0, 24, 6);
   for (const [x, y] of [[main.x0 - 0.5, main.y1 + 0.5], [main.x1 + 0.5, main.y1 + 0.5], [er.x0 - 0.5, er.y1 + 0.5]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), M('#2fbf5b')); b.position.set(X(x), 0.28, y); b.scale.y = 0.8; stat.add(b); }
   { // Thai pavilion (ศาลา) on the front lawn
@@ -244,7 +252,7 @@ export function buildCampus(kit, opt = {}) {
 
   /* ================================================================ game layer: places (menu / picking / pins / outline) + night glow */
   const PL = [
-    { id: 'main', name: 'อาคารผู้ป่วยนอก', icon: '🏥', col: '#14b8a6', b: [main.x0, main.y0, main.x1, main.y1, main.h + 0.6] },
+    { id: 'main', name: 'อาคารผู้ป่วยนอก', icon: '🏥', col: '#2b9a8e', b: [main.x0, main.y0, main.x1, main.y1, main.h + 0.6] },
     { id: 'er', name: 'อาคารอุบัติเหตุฉุกเฉิน', icon: '🚑', col: '#dc2626', b: [er.x0, er.y0, er.x1, er.y1, er.h + 0.5] },
     { id: 'ipd1', name: L.towers[0].name, icon: '🛏️', col: '#b68f3c', b: [L.towers[0].x0, L.towers[0].y0, L.towers[0].x1, L.towers[0].y1, L.towers[0].fl * L.towers[0].fh + 0.4] },
     { id: 'ipd2', name: L.towers[1].name, icon: '🌙', col: '#9266d8', b: [L.towers[1].x0, L.towers[1].y0, L.towers[1].x1, L.towers[1].y1, L.towers[1].fl * L.towers[1].fh + 0.4] },
@@ -269,7 +277,18 @@ export function buildCampus(kit, opt = {}) {
   const glow = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#ffd978' }), WIN.length); { const m = new THREE.Matrix4(); WIN.forEach(([x, y, z, w, h, d], i) => { m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(w, h, d)); glow.setMatrixAt(i, m); }); glow.instanceMatrix.needsUpdate = true; } glow.visible = false; root.add(glow);
   const setNight = (on) => { glow.visible = !!on; };
 
-  bake(kit, stat);
+  /* ================================================================ response: ripple on select, hover pin grow, rain */
+  let hl = null; const ripples = []; const pulse = (id) => { const o = placeObjs.find((q) => q.id === id); if (!o) return; const r = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.0, 40), new THREE.MeshBasicMaterial({ color: o.col, transparent: true, opacity: 0.8, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.set(o.x, 0.09, o.z); r.userData.t0 = -1; r.userData.r = Math.max(o.w, o.d) * 0.7; dyn.add(r); ripples.push(r); };
+  const _hl = highlight; const highlight2 = (id) => { hl = id; _hl(id); };
+  ticks.push((t) => { for (const p of PL) { const pin = pins[p.id]; const target = hl === p.id ? 1.5 : 1; pin.scale.setScalar(pin.scale.x + (target - pin.scale.x) * 0.18); }
+    for (let i = ripples.length - 1; i >= 0; i--) { const r = ripples[i]; if (r.userData.t0 < 0) r.userData.t0 = t; const k = (t - r.userData.t0) / 1.3; if (k >= 1) { dyn.remove(r); r.geometry.dispose(); r.material.dispose(); ripples.splice(i, 1); continue; } r.scale.setScalar(1 + k * r.userData.r * 2.2); r.material.opacity = 0.8 * (1 - k); } });
+  const RN = 1100; const rainGeo = new THREE.BufferGeometry(); const rp = new Float32Array(RN * 6); for (let i = 0; i < RN; i++) { const x = (hash(i, 1) - 0.5) * 70; const z = -14 + (hash(i, 2) - 0.5) * 80; const y = hash(i, 3) * 26; rp.set([x, y, z, x - 0.05, y - 0.7, z], i * 6); }
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(rp, 3)); const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#cfe3f5', transparent: true, opacity: 0.55 })); rain.visible = false; rain.frustumCulled = false; root.add(rain);
+  ticks.push((t) => { if (!rain.visible) return; const a = rainGeo.attributes.position; for (let i = 0; i < RN; i++) { const y = ((rp[i * 6 + 1] - 0.5 + 26) % 26); const d = y - rp[i * 6 + 1]; rp[i * 6 + 1] = y; rp[i * 6 + 4] += d; } a.needsUpdate = true; });
+  const setRain = (on) => { rain.visible = !!on; };
+  root.traverse((o) => { if (!o.isMesh) return; const m = o.material; const ok = m && m.isMeshStandardMaterial && !m.transparent && !o.userData.place; o.castShadow = !!ok && !o.userData.ground; o.receiveShadow = !!ok; });
+
+  bake(kit, stat); root.traverse((o) => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && !o.material.transparent && !o.userData.place) { o.castShadow = !o.userData.ground; o.receiveShadow = true; } });
   const w = x1c - x0c; const d = y1c - y0c;
-  return { places: placeObjs, highlight, setNight, setCounts, group: root, tick: (t) => { for (const f of ticks) f(t); }, size: { w, d, cx: X((x0c + x1c) / 2), cz: (y0c + y1c) / 2 }, dispose: () => { texs.forEach((t) => t.dispose()); glow.geometry.dispose(); glow.material.dispose(); } };
+  return { places: placeObjs, highlight: highlight2, pulse, setRain, setNight, setCounts, group: root, tick: (t) => { for (const f of ticks) f(t); }, size: { w, d, cx: X((x0c + x1c) / 2), cz: (y0c + y1c) / 2 }, dispose: () => { texs.forEach((t) => t.dispose()); glow.geometry.dispose(); glow.material.dispose(); } };
 }

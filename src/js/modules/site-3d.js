@@ -27,13 +27,14 @@ export async function mountScene3D(host, api) {
   try { renderer = new THREE.WebGLRenderer({ antialias: !coarse, alpha: false, powerPreference: 'high-performance' }); } catch (e) { throw new Error('WebGL ใช้ไม่ได้บนอุปกรณ์นี้'); }
   const dom = renderer.domElement; dom.className = 's3d-canvas'; dom.tabIndex = 0; dom.setAttribute('role', 'application'); dom.setAttribute('aria-label', 'ภาพ 3 มิติของระบบทั้งหมด ลากเพื่อหมุน บีบสองนิ้วเพื่อซูม ลากสองนิ้วเพื่อเลื่อน แตะระบบเพื่อดูรายละเอียด ใช้ลูกศรหมุน + / - ซูม');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.75 : 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;   // soft real-time shadows + film-like tone curve
   const kit = makeKit(THREE); const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 400);
   const controls = new OrbitControls(camera, dom);
   controls.enableDamping = !reduced; controls.dampingFactor = 0.09; controls.rotateSpeed = 0.7; controls.zoomSpeed = 0.9; controls.panSpeed = 0.8; controls.screenSpacePanning = false;
   controls.minPolarAngle = 0.2; controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 7; controls.maxDistance = 90; controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 
   /* ---------- lights, ground ---------- */
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.95)); const sun = new THREE.DirectionalLight(0xffffff, 1.05); sun.position.set(14, 22, 12); scene.add(sun); scene.add(new THREE.AmbientLight(0xffffff, 0.18));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.95)); const sun = new THREE.DirectionalLight(0xffffff, 1.05); sun.position.set(14, 22, 12); sun.castShadow = true; sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 44, bottom: -44, near: 1, far: 190 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; sun.target.position.set(0, 0, -8); scene.add(sun.target); scene.add(sun); scene.add(new THREE.AmbientLight(0xffffff, 0.18));
   const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 48), new THREE.MeshStandardMaterial({ color: 0xdfe7f1, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; scene.add(ground);
   const world = new THREE.Group(); scene.add(world);   // everything that is rebuilt when the set of systems changes
   const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const gr = x.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.42)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
@@ -158,20 +159,33 @@ export async function mountScene3D(host, api) {
   const bReset = btn('↺ รีเซ็ตมุม', 'รีเซ็ตมุมมอง กลับภาพรวม', () => overview()); const bTop = btn('⬆ มุมบน', 'มองจากด้านบน', () => topView());
   const bSpin = btn('⟳ หมุนเอง', 'หมุนรอบอัตโนมัติ', () => { controls.autoRotate = !controls.autoRotate; bSpin.setAttribute('aria-pressed', String(controls.autoRotate)); wake(); }, false);
   const bMap = btn('🗺 แผนที่ รพ.', 'สลับระหว่างโมเดลรายระบบ กับแผนที่โรงพยาบาลทั้งหมดแบบ 3 มิติ', () => setMode(mode === 'campus' ? 'stations' : 'campus'), false);
-  hud.append(bMap, bReset, bTop, bSpin);
-  let night = false; let tourT = 0; let selPlace = '';
-  function campusSky() {   // game look: bright sunny day / glowing night
-    const sky = new THREE.Color(night ? '#0d1a3a' : '#8fd3ff'); scene.background = sky; scene.fog = new THREE.Fog(sky, 90, 190); ground.material.color.set(night ? '#1d4a3a' : '#84d95f');
-    for (const l of scene.children) if (l.isHemisphereLight) l.intensity = night ? 0.5 : 1.25; sun.intensity = night ? 0.35 : 1.35; sun.color.set(night ? '#9db4ff' : '#fff6dd'); if (campus) campus.setNight(night);
+  hud.append(bReset, bTop, bSpin);   // (bMap: the stage view was removed, so there is nothing to switch to)
+  // time of day follows the real clock (auto) or a preset; the sun moves, shadows follow, windows light up at dusk, rain can be switched on
+  const TODS = [null, 9, 13, 17.6, 21.5]; const TOD_UI = [['🕒', 'ตามเวลาจริง'], ['🌅', 'เช้า'], ['☀️', 'เที่ยง'], ['🌇', 'เย็น'], ['🌙', 'กลางคืน']];
+  let todIdx = 0; let rain = false; let tourT = 0; let selPlace = ''; let skyAt = 0;
+  const hourNow = () => (TODS[todIdx] !== null ? TODS[todIdx] : new Date().getHours() + new Date().getMinutes() / 60);
+  const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const mixC = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), cl(t));
+  function campusSky() {
+    skyAt = performance.now(); const h = hourNow(); const ang = ((h - 6) / 12) * Math.PI; const e = Math.sin(ang); const day = cl((e + 0.06) / 0.4); const warm = cl(1 - Math.abs(e - 0.08) / 0.24); const wet = rain ? 0.65 : 0;
+    let top = mixC('#0a1230', '#3b8be0', day); let hor = mixC('#1c2b52', '#d3eaf8', day); hor = mixC(hor, '#ffb77c', warm * 0.75 * (1 - wet)); top = mixC(top, '#6d7fb5', warm * 0.35 * (1 - wet));
+    if (wet) { top = mixC(top, '#7d8794', wet); hor = mixC(hor, '#aab2bb', wet); }
+    const c = document.createElement('canvas'); c.width = 4; c.height = 256; const q = c.getContext('2d'); const gr = q.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, top.getStyle()); gr.addColorStop(0.62, hor.getStyle()); gr.addColorStop(1, hor.getStyle()); q.fillStyle = gr; q.fillRect(0, 0, 4, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (scene.background && scene.background.isTexture) scene.background.dispose(); scene.background = t; scene.fog = new THREE.Fog(hor.getHex(), 85, 210);
+    ground.material.color.copy(mixC('#1c3326', '#6c9c4c', day)).multiplyScalar(wet ? 0.8 : 1);
+    sun.position.set(Math.cos(ang) * 48, Math.max(0.1, e) * 50 + 5, 16 + (1 - day) * 4); sun.target.position.set(0, 0, -8); sun.color.copy(mixC(mixC('#fff3df', '#ffd2a0', warm), '#8fa8ff', 1 - day)); sun.intensity = (0.12 + 1.5 * day) * (rain ? 0.45 : 1); sun.castShadow = day > 0.08 && !rain;
+    for (const l of scene.children) if (l.isHemisphereLight) { l.color.copy(hor); l.groundColor.set('#4f5a3a'); l.intensity = (0.34 + 0.75 * day) * (rain ? 0.85 : 1); }
+    renderer.toneMappingExposure = 0.9 + 0.2 * day; if (campus) { campus.setNight(e < 0.14); campus.setRain(rain); }
+    const [ic, nm] = TOD_UI[todIdx]; const sp = bNight.querySelectorAll('span'); if (sp[0]) sp[0].textContent = ic; if (sp[1]) sp[1].textContent = ` ${nm}`; bNight.title = `เวลาในแผนที่: ${nm} (แตะเพื่อเปลี่ยน)`;
   }
   function setMode(m) {
     if (m === 'campus' && !campus) { try { campus = buildCampus(kit, { font, sub: api.sub }); scene.add(campus.group); } catch (e) { if (api.onFail) api.onFail(`สร้างแผนที่ 3 มิติไม่ได้ — ${(e && e.message) || e}`); return; } }
-    mode = m; const on = m === 'campus'; stopTour(); if (!on) night = false;
-    if (on && !dark) campusSky(); else { applyTheme(dark); if (campus) campus.setNight(false); }
+    mode = m; const on = m === 'campus'; stopTour();
+    if (on) campusSky(); else { applyTheme(dark); if (campus) campus.setNight(false); }
     if (campus) campus.group.visible = on; world.visible = !on; bMap.setAttribute('aria-pressed', String(on)); card.hidden = true; list.hidden = on || focus.i >= 0; focus.i = -1;
     gameShow(on); fitHome(); flyTo(home.target, home.dist, on ? 0.95 : home.polar, home.az); wake();
   }
-  const hint = mk('p', 's3d-hint', coarse ? 'ลากหมุน · บีบซูม · ลาก 2 นิ้วเลื่อน · แตะระบบ' : 'ลาก = หมุน · ล้อเมาส์ = ซูม · คลิกขวาลาก = เลื่อน · คลิกระบบ = ดูรายละเอียด · ลูกศร / + − = ควบคุมด้วยแป้นพิมพ์');
+  const hint = mk('p', 's3d-hint', coarse ? 'ลากหมุน · บีบซูม · ลาก 2 นิ้วเลื่อน · แตะอาคาร' : 'ลาก = หมุน · ล้อเมาส์ = ซูม · คลิกขวาลาก = เลื่อน · คลิกอาคาร = ดูรายละเอียด');
   const card = mk('section', 's3d-card'); card.hidden = true; card.setAttribute('aria-live', 'polite');
   const list = mk('nav', 's3d-list'); list.setAttribute('aria-label', 'รายชื่อระบบ แตะเพื่อซูมไปที่ระบบนั้น');
   host.classList.add('s3d'); host.append(dom, hud, hint, list, card);
@@ -201,11 +215,11 @@ export async function mountScene3D(host, api) {
 
   /* ---------- game layer for the hospital map: menu rail · place card · mini-map · night · auto tour ---------- */
   const gRail = mk('nav', 's3g-rail'); gRail.setAttribute('aria-label', 'เมนูนำทางแผนที่โรงพยาบาล'); const gCard = mk('section', 's3d-card s3g-card'); const gMini = mk('canvas', 's3g-mini'); gMini.width = 180; gMini.height = 220; gMini.title = 'แผนที่ย่อ: แตะเพื่อไปยังจุดนั้น';
-  const bNight = btn('🌙 กลางคืน', 'สลับกลางวัน / กลางคืน', () => { night = !night; bNight.setAttribute('aria-pressed', String(night)); campusSky(); wake(); }, false); const bTour = btn('🎬 ท่องเที่ยว', 'พากล้องชมสถานที่ทีละแห่ง (แตะเพื่อหยุด)', () => (tourT ? stopTour() : startTour()), false);
-  gRail.hidden = gCard.hidden = gMini.hidden = bNight.hidden = bTour.hidden = true; hud.append(bNight, bTour); host.append(gRail, gCard, gMini);
+  const bNight = btn('🕒 ตามเวลาจริง', 'เวลาในแผนที่', () => { todIdx = (todIdx + 1) % TODS.length; bNight.setAttribute('aria-pressed', String(todIdx > 0)); campusSky(); wake(); }, false); const bRain = btn('🌧 ฝน', 'เปิด/ปิดฝน', () => { rain = !rain; bRain.setAttribute('aria-pressed', String(rain)); campusSky(); wake(); }, false); const bTour = btn('🎬 ท่องเที่ยว', 'พากล้องชมสถานที่ทีละแห่ง (แตะเพื่อหยุด)', () => (tourT ? stopTour() : startTour()), false);
+  gRail.hidden = gCard.hidden = gMini.hidden = bNight.hidden = bRain.hidden = bTour.hidden = true; hud.append(bNight, bRain, bTour); host.append(gRail, gCard, gMini);
   const placeOf = (id) => (campus ? campus.places.find((p) => p.id === id) : null);
   const systemsAt = (id) => (id === 'er' ? stations.filter((s) => s.theme === 'ems') : id === 'main' ? stations.filter((s) => s.theme !== 'ems') : []);
-  function gameShow(on) { gRail.hidden = gCard.hidden = gMini.hidden = bNight.hidden = bTour.hidden = !on; if (on) { buildRail(); updateCounts(); } else { selPlace = ''; if (campus) campus.highlight(null); gCard.hidden = true; } if (on) gCard.hidden = !selPlace; }
+  function gameShow(on) { gRail.hidden = gCard.hidden = gMini.hidden = bNight.hidden = bRain.hidden = bTour.hidden = !on; if (on) { buildRail(); updateCounts(); } else { selPlace = ''; if (campus) campus.highlight(null); gCard.hidden = true; } if (on) gCard.hidden = !selPlace; }
   function buildRail() {
     if (gRail.children.length || !campus) return;
     gRail.replaceChildren(...campus.places.map((p) => { const b = mk('button', 's3g-btn'); b.type = 'button'; b.dataset.id = p.id; b.style.setProperty('--c', p.col); b.append(mk('span', 's3g-ic', p.icon), mk('span', 's3g-nm', p.name)); b.addEventListener('click', () => goPlace(p.id)); return b; }));
@@ -218,7 +232,7 @@ export async function mountScene3D(host, api) {
     if (sys.length) { const act = mk('div', 's3g-sys'); sys.forEach((st) => { const b = mk('button', 'btn s3g-go'); b.type = 'button'; b.style.setProperty('--c', st.state === 'ok' ? st.col : '#94a3b8'); b.append(mk('span', '', `${st.icon} ${st.name}`), mk('i', '', st.online ? `● ${fmt(st.online)} ออนไลน์` : 'เข้าไปดู ▸')); b.addEventListener('click', () => { if (api.onOpen) api.onOpen(st.key); }); act.append(b); }); gCard.append(act); }
     gCard.hidden = false;
   }
-  function goPlace(id, quiet) { const p = placeOf(id); if (!p) return; showPlace(id); const dist = Math.max(15, Math.max(p.w, p.d) * 1.7 + 9); flyTo(new THREE.Vector3(p.x, p.h * 0.4, p.z), dist, 0.88); if (!quiet) stopTour(); wake(); }
+  function goPlace(id, quiet) { const p = placeOf(id); if (!p) return; showPlace(id); campus.pulse(id); const dist = Math.max(15, Math.max(p.w, p.d) * 1.7 + 9); flyTo(new THREE.Vector3(p.x, p.h * 0.4, p.z), dist, 0.88); if (!quiet) stopTour(); wake(); }
   function startTour() { if (!campus) return; const ids = campus.places.map((p) => p.id); let k = 0; const step = () => { goPlace(ids[k % ids.length], true); k++; }; step(); tourT = setInterval(step, 4600); bTour.setAttribute('aria-pressed', 'true'); }
   function stopTour() { if (tourT) { clearInterval(tourT); tourT = 0; } bTour.setAttribute('aria-pressed', 'false'); }
   dom.addEventListener('pointerdown', () => { if (tourT) stopTour(); });
@@ -251,7 +265,7 @@ export async function mountScene3D(host, api) {
     raf = 0; if (dead) return; if (document.hidden || !onScreen) { return; }
     if (fpsGap && now - last < fpsGap) { raf = requestAnimationFrame(loop); return; } const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; clock.t += dt;
     stepFly(now); controls.update();
-    if (mode === 'campus' && campus) { campus.tick(clock.t); drawMini(); }
+    if (mode === 'campus' && campus) { campus.tick(clock.t); drawMini(); if (todIdx === 0 && now - skyAt > 60000) campusSky(); }
     let busy = (mode === 'campus' && !reduced) || !!fly || controls.autoRotate || units.some((u) => u.tick) || people.length > 0;
     if (!reduced) {
       for (const u of units) { if (u.tick) u.tick(clock.t, u.st.online > 0 && u.st.state === 'ok'); const d = u.target - u.shown; if (Math.abs(d) > 0.4) { u.shown += d * Math.min(1, dt * 6); u.dirty = true; busy = true; } else if (u.shown !== u.target) { u.shown = u.target; u.dirty = true; } if (u.dirty) paintUnit(u); }
@@ -274,9 +288,9 @@ export async function mountScene3D(host, api) {
   function update(snap) {
     if (dead) return; if (snap.dark !== dark) applyTheme(snap.dark); const key = snap.stations.map((s) => `${s.key}|${s.theme}|${s.col}|${s.state}|${s.top ? 1 : 0}|${s.people.join(',')}`).join(';');
     stations = snap.stations;
-    if (key !== structKey) { structKey = key; const keepFocus = focus.i >= 0 ? stations[focus.i] && stations[focus.i].key : ''; rebuild(); fitHome(); if (!camera.userData.placed) { placeCamera(home.az, home.polar, home.dist, home.target); camera.userData.placed = true; } focus.i = keepFocus ? stations.findIndex((s) => s.key === keepFocus) : -1; if (focus.i < 0) card.hidden = true; }
+    if (key !== structKey) { structKey = key; const keepFocus = focus.i >= 0 ? stations[focus.i] && stations[focus.i].key : ''; if (mode !== 'campus') setMode('campus'); fitHome(); if (!camera.userData.placed) { fly = null; placeCamera(home.az, 0.95, home.dist, home.target); camera.userData.placed = true; } focus.i = keepFocus ? stations.findIndex((s) => s.key === keepFocus) : -1; if (focus.i < 0) card.hidden = true; }
     else units.forEach((u, i) => { const st = stations[i]; const changed = st.value !== u.st.value || st.online !== u.st.online || st.stateText !== u.st.stateText; u.st = st; u.target = st.value || 0; if (changed) u.dirty = true; if (reduced) u.shown = u.target; });
-    updateCounts(); drawList(); list.hidden = mode === 'campus' || focus.i >= 0; if (focus.i >= 0) showCard(focus.i); wake();
+    updateCounts(); list.hidden = true; wake();
   }
   applyTheme(false); ro.disconnect(); ro.observe(host);
   return {

@@ -8,7 +8,7 @@ import { ROLE_LOOK, KIND_LOOK } from './site-deco.js';
 /** @param {any} THREE */
 export function makeKit(THREE) {
   const mats = new Map(); const geos = new Map();
-  const M = (c, o = {}) => { const k = `${c}|${o.t ? 1 : 0}|${o.e || 0}|${o.r ?? ''}`; let m = mats.get(k); if (!m) { m = new THREE.MeshStandardMaterial({ color: c, roughness: o.r ?? 0.72, metalness: 0.04, flatShading: true, transparent: !!o.t, opacity: o.t ? 0.62 : 1, emissive: o.e ? c : 0x000000, emissiveIntensity: o.e || 0 }); mats.set(k, m); } return m; };
+  const M = (c, o = {}) => { const k = `${c}|${o.t ? 1 : 0}|${o.e || 0}|${o.r ?? ''}`; let m = mats.get(k); if (!m) { m = new THREE.MeshStandardMaterial({ color: c, roughness: o.r ?? 0.72, metalness: 0.04, flatShading: false, transparent: !!o.t, opacity: o.t ? 0.62 : 1, emissive: o.e ? c : 0x000000, emissiveIntensity: o.e || 0 }); mats.set(k, m); } return m; };
   const G = (k, mk) => { let g = geos.get(k); if (!g) { g = mk(); geos.set(k, g); } return g; };
   const at = (g, mesh, x, y, z, rx = 0, ry = 0, rz = 0) => { mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz); g.add(mesh); return mesh; };
   /** box standing on y (bottom), centre x / z */
@@ -16,7 +16,7 @@ export function makeKit(THREE) {
   const C = (g, rt, rb, h, c, x, y, z, o, rx = 0, rz = 0, seg = 14) => at(g, new THREE.Mesh(G(`c${rt},${rb},${h},${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg)), M(c, o)), x, y + h / 2, z, rx, 0, rz);
   const S = (g, r, c, x, y, z, o) => at(g, new THREE.Mesh(G(`s${r}`, () => new THREE.SphereGeometry(r, 14, 10)), M(c, o)), x, y, z);
   const mix = (c, f) => { const col = new THREE.Color(c); return f < 1 ? col.multiplyScalar(f).getStyle() : col.lerp(new THREE.Color('#ffffff'), f - 1).getStyle(); };
-  const baked = () => { let b = mats.get('baked'); if (!b) { b = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.04, flatShading: true }); mats.set('baked', b); } return b; };
+  const baked = () => { let b = mats.get('baked'); if (!b) { b = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.04, flatShading: false }); mats.set('baked', b); } return b; };
   const dispose = () => { mats.forEach((x) => x.dispose()); geos.forEach((x) => x.dispose()); mats.clear(); geos.clear(); };
   return { THREE, M, G, at, B, C, S, mix, dispose, baked };
 }
