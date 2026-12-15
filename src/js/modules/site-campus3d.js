@@ -4,7 +4,7 @@
 // Static parts are merged into ONE mesh by bake(); only the moving things (cars, boom barriers, cranes, beacons, labels) stay separate and are animated by tick(t).
 
 import { CAMPUS, campusLayout } from './site-engine.js';
-import { bake } from './site-models3d.js';
+import { bake, buildPerson } from './site-models3d.js';
 import { HOSPITAL_NAME } from './site-deco.js';
 
 const CAR_COLS = ['#e2e8f0', '#1f2937', '#dc2626', '#2563eb', '#f1f5f9', '#64748b', '#facc15', '#16a34a', '#9ca3af', '#7c3aed'];
@@ -31,17 +31,19 @@ export function buildCampus(kit, opt = {}) {
   const gable = (g, x0, y0, x1, y1, rh, col, z0) => { const w = Math.abs(x1 - x0); const d = Math.abs(y1 - y0); const sh = new THREE.Shape(); sh.moveTo(-d / 2 - 0.08, 0); sh.lineTo(d / 2 + 0.08, 0); sh.lineTo(0, rh); sh.closePath(); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: w + 0.1, bevelEnabled: false }), M(col)); m.rotation.y = Math.PI / 2; m.position.set(X(x0) - 0.05, z0, (y0 + y1) / 2); g.add(m); return m; };
   const tree = (g, x, y, s = 1, k = 0) => { C(g, 0.07 * s, 0.1 * s, 0.4 * s, '#7c5a3a', X(x), 0, y, {}, 0, 0, 6); const c = new THREE.Mesh(new THREE.ConeGeometry(0.42 * s, 1.1 * s, 7), M(k % 3 ? '#3f9b5a' : '#2f7d4b')); c.position.set(X(x), 0.4 * s + 0.55 * s, y); g.add(c); const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.32 * s, 0.8 * s, 7), M(k % 3 ? '#4cae68' : '#3b8f58')); c2.position.set(X(x), 0.4 * s + 1.15 * s, y); g.add(c2); };
   const bush = (g, x, y, s = 0.3) => { const m = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), M('#4c9a46')); m.position.set(X(x), s * 0.8, y); m.scale.y = 0.8; g.add(m); };
-  const lamp = (g, x, y, h = 1.25) => { C(g, 0.03, 0.04, h, '#64748b', X(x), 0, y, {}, 0, 0, 6); B(g, 0.22, 0.05, 0.1, '#e2e8f0', X(x), h, y); };
+  const lamp = (g, x, y, h = 1.25) => { C(g, 0.03, 0.04, h, '#64748b', X(x), 0, y, {}, 0, 0, 6); wb(g, 0.22, 0.05, 0.1, '#e2e8f0', X(x), h, y); };
   const car = (g, x, y, col, along = 'y', yaw = 0) => {   // a small car; `along` = the way its length points
     const c = new THREE.Group(); c.position.set(X(x), 0, y); if (along === 'x') c.rotation.y = Math.PI / 2; else c.rotation.y = yaw;
     B(c, 0.44, 0.17, 0.92, col, 0, 0.05, 0); B(c, 0.38, 0.15, 0.5, kit.mix(col, 1.15), 0, 0.2, -0.04); B(c, 0.39, 0.1, 0.34, '#bae6fd', 0, 0.22, -0.04); g.add(c); return c;
   };
+  const WIN = [];   // every window / lamp head: rebuilt as ONE instanced mesh that glows at night
+  const wb = (g, w, h, d, c, x, y, z) => { B(g, w, h, d, c, x, y, z); WIN.push([x, y + h / 2, z, w * 1.05, h * 1.05, Math.max(d, 0.06) * 1.7]); };
   /** windows on all four faces of a block */
   const facade = (g, x0, y0, x1, y1, floors, fh, z0 = 0, col = '#9ec9e8', step = 0.78, wW = 0.46) => {
     for (let f = 0; f < floors; f++) {
       const zz = z0 + f * fh + fh * 0.3;
-      for (let x = x0 + 0.42; x < x1 - 0.3; x += step) { B(g, wW, fh * 0.42, 0.05, col, X(x), zz, y1 + 0.02); B(g, wW, fh * 0.42, 0.05, col, X(x), zz, y0 - 0.02); }
-      for (let y = y0 + 0.42; y < y1 - 0.3; y += step) { B(g, 0.05, fh * 0.42, wW, col, X(x1) + 0.02, zz, y); B(g, 0.05, fh * 0.42, wW, col, X(x0) - 0.02, zz, y); }
+      for (let x = x0 + 0.42; x < x1 - 0.3; x += step) { wb(g, wW, fh * 0.42, 0.05, col, X(x), zz, y1 + 0.02); wb(g, wW, fh * 0.42, 0.05, col, X(x), zz, y0 - 0.02); }
+      for (let y = y0 + 0.42; y < y1 - 0.3; y += step) { wb(g, 0.05, fh * 0.42, wW, col, X(x1) + 0.02, zz, y); wb(g, 0.05, fh * 0.42, wW, col, X(x0) - 0.02, zz, y); }
     }
   };
   /** printed board (canvas texture on a plane) */
@@ -66,8 +68,8 @@ export function buildCampus(kit, opt = {}) {
 
   /* ================================================================ ground, roads */
   const { XE, YE } = CAMPUS; const D = CAMPUS.D; const GX = L.world.GX; const GY = L.world.GY; const x0c = -1.0; const x1c = GX + 1.0; const y0c = -D - 1.0; const y1c = GY + 1.0;
-  bx(stat, x0c, y0c, x1c, y1c, 0.1, '#bcd9a0', -0.1);                                       // lawn base
-  bx(stat, -0.1, -D, XE, YE, 0.04, '#a8d08a', -0.02);                                        // the campus itself
+  bx(stat, x0c, y0c, x1c, y1c, 0.1, '#8fdc6a', -0.1);                                       // lawn base
+  bx(stat, -0.1, -D, XE, YE, 0.04, '#7ccf5a', -0.02);                                        // the campus itself
   const [fy0, fy1] = L.road.front; const [ex0, ex1] = L.road.east;
   bx(stat, x0c, fy0, x1c, fy1, 0.04, '#4b5563', 0); bx(stat, ex0, y0c, ex1, y1c, 0.04, '#4b5563', 0);                            // public roads: front + east
   for (let x = x0c + 0.4; x < ex0 - 0.8; x += 1.8) flat(stat, x, (fy0 + fy1) / 2 - 0.04, x + 0.9, (fy0 + fy1) / 2 + 0.04, '#f8fafc', 0.05);
@@ -76,7 +78,7 @@ export function buildCampus(kit, opt = {}) {
   for (const l of L.lanes) { flat(stat, l.x0, l.y0, l.x1, l.y1, '#6b7280', 0.03, 0.03); }                                           // campus lanes
   for (const l of L.lanes) { if (l.x1 - l.x0 > l.y1 - l.y0) { const my = (l.y0 + l.y1) / 2; for (let x = l.x0 + 0.3; x < l.x1 - 0.5; x += 1.3) flat(stat, x, my - 0.025, x + 0.55, my + 0.025, '#fde68a', 0.07, 0.01); } else { const mx = (l.x0 + l.x1) / 2; for (let y = l.y0 + 0.3; y < l.y1 - 0.5; y += 1.3) flat(stat, mx - 0.025, y, mx + 0.025, y + 0.55, '#fde68a', 0.07, 0.01); } }
   for (const a of L.aprons) flat(stat, a.x0, a.y0, a.x1, a.y1, '#6b7280', 0.035, 0.03);
-  const isl = L.island; flat(stat, isl[0], isl[1], isl[2], isl[3], '#86c46a', 0.04, 0.05); tree(stat, (isl[0] + isl[2]) / 2, (isl[1] + isl[3]) / 2, 0.8); bush(stat, isl[0] + 0.5, (isl[1] + isl[3]) / 2); bush(stat, isl[2] - 0.5, (isl[1] + isl[3]) / 2);
+  const isl = L.island; flat(stat, isl[0], isl[1], isl[2], isl[3], '#5fd05d', 0.04, 0.05); tree(stat, (isl[0] + isl[2]) / 2, (isl[1] + isl[3]) / 2, 0.8); bush(stat, isl[0] + 0.5, (isl[1] + isl[3]) / 2); bush(stat, isl[2] - 0.5, (isl[1] + isl[3]) / 2);
   for (const h of L.humps) { const hw = h.w / 2; B(stat, h.w, h.h, h.len, '#6b7280', X(h.x), 0.03, h.y0 + h.len / 2); for (let k = 0; k < 5; k++) B(stat, 0.2, 0.005, h.len, k % 2 ? '#facc15' : '#1f2937', X(h.x - hw + 0.25 + k * (h.w - 0.5) / 4), 0.03 + h.h, h.y0 + h.len / 2); }
 
   /* ================================================================ car parks */
@@ -106,11 +108,11 @@ export function buildCampus(kit, opt = {}) {
   }
   { // outpatient building (อาคารผู้ป่วยนอก): tall middle block + a 3-floor wing each side, canopy over the drive-through
     const wwd = 2.2; bx(stat, main.x0, main.y0, main.x0 + wwd, main.y1, 3.4, '#eef2f7'); bx(stat, main.x1 - wwd, main.y0, main.x1, main.y1, 3.4, '#eef2f7'); bx(stat, main.x0 + wwd, main.y0, main.x1 - wwd, main.y1, main.h, '#f8fafc');
-    for (const [a, b, h] of [[main.x0 - 0.08, main.x0 + wwd + 0.08, 3.4], [main.x1 - wwd - 0.08, main.x1 + 0.08, 3.4], [main.x0 + wwd - 0.08, main.x1 - wwd + 0.08, main.h]]) bx(stat, a, main.y0 - 0.08, b, main.y1 + 0.08, 0.14, '#0f766e', h);
+    for (const [a, b, h] of [[main.x0 - 0.08, main.x0 + wwd + 0.08, 3.4], [main.x1 - wwd - 0.08, main.x1 + 0.08, 3.4], [main.x0 + wwd - 0.08, main.x1 - wwd + 0.08, main.h]]) bx(stat, a, main.y0 - 0.08, b, main.y1 + 0.08, 0.14, '#14b8a6', h);
     facade(stat, main.x0, main.y0, main.x0 + wwd, main.y1, 3, 1.1, 0.2); facade(stat, main.x1 - wwd, main.y0, main.x1, main.y1, 3, 1.1, 0.2); facade(stat, main.x0 + wwd, main.y0, main.x1 - wwd, main.y1, 5, 1.0, 0.2, '#9ec9e8', 0.66, 0.38);
     for (let i = 0; i < 3; i++) { const cc = main.x0 + wwd + 0.9 + i * 1.2; cyl(stat, 0.05, 1.6, '#cbd5e1', cc, main.y1 + 0.0, 0); }
     B(stat, 2.4, 1.55, 0.06, '#7dd3fc', X(main.door[0]), 0.0, main.y1 + 0.04);
-    const cp = L.canopy; bx(stat, cp.x0, cp.y0, cp.x1, cp.y1, 0.1, '#0f766e', 1.55); for (const [x, y] of [[cp.x0 + 0.12, cp.y0 + 0.12], [cp.x1 - 0.12, cp.y0 + 0.12], [cp.x0 + 0.12, cp.y1 - 0.12], [cp.x1 - 0.12, cp.y1 - 0.12]]) cyl(stat, 0.06, 1.55, '#cbd5e1', x, y, 0, 8);
+    const cp = L.canopy; bx(stat, cp.x0, cp.y0, cp.x1, cp.y1, 0.1, '#14b8a6', 1.55); for (const [x, y] of [[cp.x0 + 0.12, cp.y0 + 0.12], [cp.x1 - 0.12, cp.y0 + 0.12], [cp.x0 + 0.12, cp.y1 - 0.12], [cp.x1 - 0.12, cp.y1 - 0.12]]) cyl(stat, 0.06, 1.55, '#cbd5e1', x, y, 0, 8);
     board(stat, HOSPITAL_NAME, 3.0, 0.5, main.door[0], main.y1 + 0.06, main.h + 0.0, '#0f766e', '#ffffff'); stat.children[stat.children.length - 1].position.y = main.h + 0.4;
     B(stat, 0.3, 0.9, 0.12, '#ef4444', X(main.door[0]), main.h + 0.55, main.y1 - 0.3); B(stat, 0.9, 0.3, 0.12, '#ef4444', X(main.door[0]), main.h + 0.85, main.y1 - 0.3);
     tag('อาคารผู้ป่วยนอก', main.c[0], main.c[1], main.h + 2.3);
@@ -206,7 +208,68 @@ export function buildCampus(kit, opt = {}) {
   { const lot = L.lots[0]; if (lot.ems) { const x = lot.x0 + 0.38 + lot.emsAt * 0.72; const amb = new THREE.Group(); amb.position.set(X(lot.x0 + 3.2), 0, lot.rows[0] + 0.55); dyn.add(amb); B(amb, 0.5, 0.3, 1.1, '#f8fafc', 0, 0.06, 0); B(amb, 0.52, 0.06, 0.4, '#dc2626', 0, 0.18, 0.1); const r = B(amb, 0.2, 0.06, 0.1, '#ef4444', -0.1, 0.36, -0.2, { e: 0.1 }); const bl = B(amb, 0.2, 0.06, 0.1, '#3b82f6', 0.1, 0.36, -0.2, { e: 0.1 }); r.material = r.material.clone(); bl.material = bl.material.clone();
       ticks.push((t) => { const on = Math.floor(t * 4) % 2 === 0; r.material.emissiveIntensity = on ? 1.4 : 0.1; bl.material.emissiveIntensity = on ? 0.1 : 1.4; }); void x; } }
 
+
+  /* ================================================================ colour + life: flowers, flag, pavilion, fountain, people, clouds, birds, butterflies */
+  const FLOWER = ['#ff5ea8', '#ffd93b', '#ff7a3d', '#ffffff', '#c084fc', '#ff4d4d'];
+  const bed = (x0, y0, x1, y1, n, seed) => { for (let i = 0; i < n; i++) { const x = x0 + hash(i, seed) * (x1 - x0); const y = y0 + hash(i, seed + 5) * (y1 - y0); const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 5), M(FLOWER[Math.floor(hash(i, seed + 9) * 6)])); m.position.set(X(x), 0.1, y); stat.add(m); B(stat, 0.02, 0.07, 0.02, '#3f9b3a', X(x), 0.03, y); } };
+  bed(0.6, YE - 1.0, 8.0, YE - 0.45, 46, 1); bed(15.2, YE - 1.0, 23.5, YE - 0.45, 40, 2); bed(1.0, 3.0, 7.0, 10.5, 40, 3); bed(9.8, 8.9, 16.0, 10.7, 30, 4); bed(isl[0] + 0.2, isl[1] + 0.1, isl[2] - 0.2, isl[3] - 0.1, 20, 5); bed(bk2.lot.x0, -13.6, 17, -12.0, 24, 6);
+  for (const [x, y] of [[main.x0 - 0.5, main.y1 + 0.5], [main.x1 + 0.5, main.y1 + 0.5], [er.x0 - 0.5, er.y1 + 0.5]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), M('#2fbf5b')); b.position.set(X(x), 0.28, y); b.scale.y = 0.8; stat.add(b); }
+  { // Thai pavilion (ศาลา) on the front lawn
+    const px0 = 12.2; const px1 = 14.0; const py0 = 9.3; const py1 = 10.3; bx(stat, px0, py0, px1, py1, 0.08, '#d6b98a', 0); for (const [x, y] of [[px0 + 0.1, py0 + 0.1], [px1 - 0.1, py0 + 0.1], [px0 + 0.1, py1 - 0.1], [px1 - 0.1, py1 - 0.1]]) cyl(stat, 0.05, 0.75, '#fef3c7', x, y, 0.08, 6); hip(stat, px0 - 0.15, py0 - 0.15, px1 + 0.15, py1 + 0.15, 0.55, '#d9482b', 0.83); B(stat, 0.9, 0.04, 0.4, '#8b5a2b', X((px0 + px1) / 2), 0.2, (py0 + py1) / 2); }
+  { // Thai flag
+    const fx = 15.0; const fyy = YE - 0.2; C(stat, 0.025, 0.035, 2.2, '#cbd5e1', X(fx), 0, fyy, {}, 0, 0, 6); const fl = new THREE.Group(); fl.position.set(X(fx) + 0.02, 1.95, fyy); dyn.add(fl);
+    [['#e11d48', 0.06], ['#ffffff', 0.06], ['#1d4ed8', 0.12], ['#ffffff', 0.06], ['#e11d48', 0.06]].reduce((yy, [c, h]) => { B(fl, 0.62, h, 0.015, c, 0.31, yy, 0); return yy - h; }, 0.18);
+    ticks.push((t) => { fl.rotation.y = Math.sin(t * 2.2) * 0.14; fl.rotation.z = Math.sin(t * 3.1) * 0.03; }); }
+  { // fountain with a jumping spray
+    const fx = 15.4; const fyy = 9.8; cyl(stat, 0.42, 0.16, '#e2e8f0', fx, fyy, 0, 16); cyl(stat, 0.36, 0.17, '#38bdf8', fx, fyy, 0, 16); cyl(stat, 0.07, 0.5, '#cbd5e1', fx, fyy, 0.16, 8);
+    const drops = []; for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 5), M('#bae6fd')); dyn.add(m); drops.push(m); }
+    ticks.push((t) => drops.forEach((m, i) => { const ph = (t * 0.9 + i / 10) % 1; const a = (i / 10) * 6.283; const r = 0.28 * Math.sin(ph * Math.PI); m.position.set(X(fx) + Math.cos(a) * r, 0.66 + 0.5 * Math.sin(ph * Math.PI), fyy + Math.sin(a) * r); })); }
+  { // sprinkler-like swaying flowers' butterflies
+    const bf = []; for (let i = 0; i < 7; i++) { const g = new THREE.Group(); const c = ['#fde047', '#fb7185', '#60a5fa', '#f97316'][i % 4]; const w1 = B(g, 0.1, 0.01, 0.09, c, -0.05, 0, 0); const w2 = B(g, 0.1, 0.01, 0.09, c, 0.05, 0, 0); dyn.add(g); bf.push([g, w1, w2, 2 + hash(i, 1) * 4, 2 + hash(i, 2) * 5, 1 + hash(i, 3) * 1.6, 5.5 + hash(i, 4) * 3.5, hash(i, 5) * 6]); }
+    ticks.push((t) => bf.forEach(([g, w1, w2, cx, cz, r, h, ph]) => { const a = t * 0.6 + ph; g.position.set(X(cx + 2.0 * (ph % 3)) + Math.cos(a) * r, 0.5 + 0.25 * Math.sin(t * 1.7 + ph), cz + (ph % 4) * 1.6 + Math.sin(a * 1.3) * r * 0.8); g.rotation.y = -a; w1.rotation.z = Math.sin(t * 22 + ph) * 0.9; w2.rotation.z = -w1.rotation.z; void h; })); }
+  { // clouds drifting over the campus + a few birds
+    const clouds = []; for (let i = 0; i < 7; i++) { const g = new THREE.Group(); for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.7 + hash(i, k) * 0.5, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.93 })); m.position.set(k * 1.4 - 2, hash(i, k + 7) * 0.5, hash(i, k + 3) * 1.2); m.scale.y = 0.55; g.add(m); } g.position.set(-30 + i * 11, 26 + (i % 3) * 3, -58 + (i * 13) % 40); g.userData.sp = 0.35 + hash(i, 9) * 0.35; g.userData.x0 = g.position.x + 40; dyn.add(g); clouds.push(g); }
+    ticks.push((t) => clouds.forEach((g) => { g.position.x = ((g.userData.x0 + t * g.userData.sp * 0.9) % 90) - 40; }));
+    const birds = []; for (let i = 0; i < 5; i++) { const g = new THREE.Group(); const w1 = B(g, 0.6, 0.03, 0.18, '#ffffff', -0.3, 0, 0); const w2 = B(g, 0.6, 0.03, 0.18, '#ffffff', 0.3, 0, 0); dyn.add(g); birds.push([g, w1, w2, i]); }
+    ticks.push((t) => birds.forEach(([g, w1, w2, i]) => { const a = t * (0.22 + i * 0.03) + i * 1.3; g.position.set(Math.cos(a) * (9 + i * 2.2), 7.5 + Math.sin(t + i) * 0.5, -6 + Math.sin(a) * (11 + i * 1.5)); g.rotation.y = -a; w1.rotation.z = Math.sin(t * 9 + i) * 0.5; w2.rotation.z = -w1.rotation.z; })); }
+  { // people: patients, relatives, doctors, nurses, staff, workers walking the real paths (to and fro); the deck people walk on the upper floor
+    const P = L.paths; const front = [[1.0, YE + 0.35], [XE - 1.0, YE + 0.35]]; const ROLES = ['admin', 'head', 'officer', 'committee', 'researcher', 'user'];
+    const routes = [[P.gA, 0.1], [P.gB, 0.1], [P.gC, 0.1], [P.gD, 0.1], [P.deckA, L.corr.z + 0.1], [P.deckB, L.corr.z + 0.1], [P.deckC, L.corr.z + 0.1], [P.deckD, L.corr.z + 0.1], [P.toEr, 0.05], [P.lotE, 0.05], [P.bikeW, 0.05], [P.inA, 0.1], [P.inB, 0.1], [front, 0.05], [P.s1, 0.05], [P.s2, 0.05], [P.s3, 0.05], [P.s5, 0.05],
+      [[[main.door[0] - 1.5, main.y1 + 0.7], [main.door[0] + 1.5, main.y1 + 0.7]], 0.05], [[[er.door[0] - 1.5, er.y1 + 0.7], [er.door[0] + 1.5, er.y1 + 0.7]], 0.05], [[[11.0, -22.4 + 5.0], [20, -22.4 + 5.0]], 0.05], [[[2.0, -17.0], [6.5, -17.0]], 0.05], [[[12, -24.0], [21, -24.0]], 0.05]];
+    const walkers = [];
+    routes.forEach(([pts, z], ri) => { if (!pts || pts.length < 2) return; for (let n = 0; n < (ri < 14 ? 2 : 1); n++) {
+      const kind = ['nurse', 'doctor', 'patient', '', 'patient'][(ri + n) % 5]; const role = kind ? '' : ROLES[(ri + n) % ROLES.length]; const pe = buildPerson(kit, role, ri * 11 + n * 5 + 3, kind, true); pe.group.scale.setScalar(0.5); dyn.add(pe.group);
+      const v = pts.map(([x, y]) => new THREE.Vector3(X(x), z, y)); const seg = []; let tot = 0; for (let k = 1; k < v.length; k++) { const l = v[k].distanceTo(v[k - 1]); seg.push(l); tot += l; } walkers.push({ pe, v, seg, tot: Math.max(0.5, tot), off: hash(ri, n) * 20, sp: 0.35 + hash(ri, n + 4) * 0.3 }); } });
+    ticks.push((t) => walkers.forEach((w) => { const L2 = w.tot * 2; let d = (t * w.sp + w.off) % L2; const back = d > w.tot; if (back) d = L2 - d; let k = 0; while (k < w.seg.length - 1 && d > w.seg[k]) { d -= w.seg[k]; k++; } const f = Math.min(1, d / w.seg[k]); const a = w.v[k]; const b = w.v[k + 1]; w.pe.group.position.set(a.x + (b.x - a.x) * f, a.y, a.z + (b.z - a.z) * f); const dx = b.x - a.x; const dz = b.z - a.z; w.pe.group.rotation.y = Math.atan2(back ? -dx : dx, back ? -dz : dz); w.pe.pose(t * 6 + w.off, true); })); }
+
+  /* ================================================================ game layer: places (menu / picking / pins / outline) + night glow */
+  const PL = [
+    { id: 'main', name: 'อาคารผู้ป่วยนอก', icon: '🏥', col: '#14b8a6', b: [main.x0, main.y0, main.x1, main.y1, main.h + 0.6] },
+    { id: 'er', name: 'อาคารอุบัติเหตุฉุกเฉิน', icon: '🚑', col: '#dc2626', b: [er.x0, er.y0, er.x1, er.y1, er.h + 0.5] },
+    { id: 'ipd1', name: L.towers[0].name, icon: '🛏️', col: '#b68f3c', b: [L.towers[0].x0, L.towers[0].y0, L.towers[0].x1, L.towers[0].y1, L.towers[0].fl * L.towers[0].fh + 0.4] },
+    { id: 'ipd2', name: L.towers[1].name, icon: '🌙', col: '#9266d8', b: [L.towers[1].x0, L.towers[1].y0, L.towers[1].x1, L.towers[1].y1, L.towers[1].fl * L.towers[1].fh + 0.4] },
+    { id: 'site', name: 'ไซต์ก่อสร้างอาคารใหม่', icon: '🏗️', col: '#d97706', b: [L.site.x0, L.site.y0, L.site.x1, L.site.y1, 4.6] },
+    { id: 'ward', name: 'วอร์ดเด็ก (ตึกเก่า)', icon: '🧸', col: '#be185d', b: [bk2.ward.x0, bk2.ward.y0, bk2.ward.x1, bk2.ward.y1, bk2.ward.h + 1.1] },
+    { id: 'dorm', name: 'หอพัก', icon: '🛌', col: '#7c3aed', b: [bk2.dorm.x0, bk2.dorm.y0, bk2.dorm.x1, bk2.dorm.y1, bk2.dorm.h + 0.3] },
+    { id: 'coop', name: 'สหกรณ์โคนมแม่โจ้', icon: '🥛', col: '#16a34a', b: [bk2.coop.x0, bk2.coop.y0, bk2.coop.x1 + 1.6, bk2.coop.y1, 1.9] },
+    { id: 'exit', name: 'ทางออกด้านหลัง (ไม้กั้น)', icon: '🚧', col: '#ef4444', b: [bk2.exit.x0 - 0.6, bk2.exit.y - 0.7, bk2.exit.x1, bk2.exit.y + 1.1, 1.0] },
+  ];
+  const outlines = {}; const pins = {}; const badges = {}; const placeObjs = PL.map((p) => {
+    const [x0, y0, x1, y1, h] = p.b; const w = x1 - x0; const d = y1 - y0; const cx = X((x0 + x1) / 2); const cz = (y0 + y1) / 2;
+    const pick = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })); pick.position.set(cx, h / 2, cz); pick.userData.place = p.id; dyn.add(pick);
+    const ol = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.15, h + 0.15, d + 0.15)), new THREE.LineBasicMaterial({ color: p.col })); ol.position.copy(pick.position); ol.visible = false; dyn.add(ol); outlines[p.id] = ol;
+    const pin = new THREE.Group(); pin.position.set(cx, h + 3.1, cz); dyn.add(pin); const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 10), new THREE.MeshBasicMaterial({ color: p.col })); head.position.y = 0.45; pin.add(head); const tip = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.55, 12), new THREE.MeshBasicMaterial({ color: p.col })); tip.rotation.x = Math.PI; tip.position.y = 0.0; pin.add(tip);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' })); dot.position.set(0, 0.45, 0.28); pin.add(dot); pins[p.id] = pin; pin.userData.y0 = h + 3.1;
+    return { id: p.id, name: p.name, icon: p.icon, col: p.col, x: cx, z: cz, h, w, d, pick };
+  });
+  ticks.push((t) => { PL.forEach((p, i) => { const pin = pins[p.id]; pin.position.y = pin.userData.y0 + Math.abs(Math.sin(t * 2.2 + i * 0.7)) * 0.35; pin.rotation.y = t * 1.2 + i; }); });
+  const badgeTex = (n, col) => { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const q = c.getContext('2d'); q.fillStyle = '#ffffff'; q.beginPath(); q.arc(64, 64, 58, 0, 7); q.fill(); q.fillStyle = col; q.beginPath(); q.arc(64, 64, 48, 0, 7); q.fill(); q.fillStyle = '#fff'; q.font = `800 ${String(n).length > 2 ? 46 : 62}px ${font}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(String(n), 64, 68); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const setCounts = (m) => { for (const p of PL) { const n = m && m[p.id]; if (badges[p.id]) { dyn.remove(badges[p.id]); badges[p.id].material.map.dispose(); badges[p.id].material.dispose(); delete badges[p.id]; } if (n > 0) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex(n, p.col), depthWrite: false, transparent: true })); sp.scale.set(0.8, 0.8, 1); const o = placeObjs.find((q) => q.id === p.id); sp.position.set(o.x + 0.7, o.h + 4.2, o.z); sp.renderOrder = 6; dyn.add(sp); badges[p.id] = sp; } } };
+  const highlight = (id) => { for (const k in outlines) outlines[k].visible = k === id; };
+  const glow = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#ffd978' }), WIN.length); { const m = new THREE.Matrix4(); WIN.forEach(([x, y, z, w, h, d], i) => { m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(w, h, d)); glow.setMatrixAt(i, m); }); glow.instanceMatrix.needsUpdate = true; } glow.visible = false; root.add(glow);
+  const setNight = (on) => { glow.visible = !!on; };
+
   bake(kit, stat);
   const w = x1c - x0c; const d = y1c - y0c;
-  return { group: root, tick: (t) => { for (const f of ticks) f(t); }, size: { w, d, cx: X((x0c + x1c) / 2), cz: (y0c + y1c) / 2 }, dispose: () => texs.forEach((t) => t.dispose()) };
+  return { places: placeObjs, highlight, setNight, setCounts, group: root, tick: (t) => { for (const f of ticks) f(t); }, size: { w, d, cx: X((x0c + x1c) / 2), cz: (y0c + y1c) / 2 }, dispose: () => { texs.forEach((t) => t.dispose()); glow.geometry.dispose(); glow.material.dispose(); } };
 }
