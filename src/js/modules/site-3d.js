@@ -5,6 +5,7 @@
 // so models can never overlap each other. Colours / numbers / people come from the same data as the flat view (see mount3d() in site-sim.js, which feeds update()).
 
 import { bake, buildModel, buildPerson, makeKit } from './site-models3d.js';
+import { buildCampus } from './site-campus3d.js';
 import { HOSPITAL_NAME, mix as mixHex } from './site-deco.js';
 
 const fmt = (n) => Number(n || 0).toLocaleString('th-TH');
@@ -127,9 +128,11 @@ export async function mountScene3D(host, api) {
   }
 
   /* ---------- camera ---------- */
+  let mode = 'stations'; let campus = null;   // 'campus' = the whole hospital as a 3D map (site-campus3d.js), 'stations' = one model per system
   const home = { az: 0.55, polar: 1.0, dist: 40, target: new THREE.Vector3(0, 1.2, 0) };
   /** Camera distance that shows the whole campus for this window shape (tall phone or wide desktop). */
   function fitHome() {
+    if (mode === 'campus' && campus) { const v0 = (camera.fov * Math.PI) / 360; const hh0 = Math.atan(Math.tan(v0) * camera.aspect); const sz = campus.size; home.dist = Math.min(controls.maxDistance, Math.max(20, Math.max((sz.w * 0.62) / Math.tan(hh0), (sz.d * 0.42) / Math.tan(v0)) * 1.05)); home.target.set(sz.cx, 1.0, sz.cz + 1); return; }
     const n = Math.max(1, stations.length); const { cols, rows } = gridOf(n); const halfW = (cols * SPACING) / 2 + 2; const D = rows * SPACING + 12; const eff = D * 0.62 + 6;
     const v = (camera.fov * Math.PI) / 360; const hh = Math.atan(Math.tan(v) * camera.aspect);
     home.dist = Math.min(controls.maxDistance, Math.max(14, Math.max(halfW / Math.tan(hh), eff / 2 / Math.tan(v)) * 1.08)); home.target.set(0, 1.0, -3.0);
@@ -154,7 +157,13 @@ export async function mountScene3D(host, api) {
   const btn = (label, title, fn, pressed, cls = 'btn btn-sm s3d-btn') => { const b = mk('button', cls); const [ic, ...rest] = String(label).split(' '); b.append(mk('span', 's3d-ic', ic)); if (rest.length) b.append(mk('span', 's3d-bt', ` ${rest.join(' ')}`)); /* 'icon word…' → the word hides on phones */ b.type = 'button'; b.title = title; b.setAttribute('aria-label', title); if (pressed !== undefined) b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', fn); return b; };
   const bReset = btn('↺ รีเซ็ตมุม', 'รีเซ็ตมุมมอง กลับภาพรวม', () => overview()); const bTop = btn('⬆ มุมบน', 'มองจากด้านบน', () => topView());
   const bSpin = btn('⟳ หมุนเอง', 'หมุนรอบอัตโนมัติ', () => { controls.autoRotate = !controls.autoRotate; bSpin.setAttribute('aria-pressed', String(controls.autoRotate)); wake(); }, false);
-  hud.append(bReset, bTop, bSpin);
+  const bMap = btn('🗺 แผนที่ รพ.', 'สลับระหว่างโมเดลรายระบบ กับแผนที่โรงพยาบาลทั้งหมดแบบ 3 มิติ', () => setMode(mode === 'campus' ? 'stations' : 'campus'), false);
+  hud.append(bMap, bReset, bTop, bSpin);
+  function setMode(m) {
+    if (m === 'campus' && !campus) { try { campus = buildCampus(kit, { font, sub: api.sub }); scene.add(campus.group); } catch (e) { if (api.onFail) api.onFail(`สร้างแผนที่ 3 มิติไม่ได้ — ${(e && e.message) || e}`); return; } }
+    mode = m; const on = m === 'campus'; if (campus) campus.group.visible = on; world.visible = !on; bMap.setAttribute('aria-pressed', String(on)); card.hidden = true; list.hidden = on || focus.i >= 0; focus.i = -1;
+    fitHome(); flyTo(home.target, home.dist, on ? 0.95 : home.polar, home.az); wake();
+  }
   const hint = mk('p', 's3d-hint', coarse ? 'ลากหมุน · บีบซูม · ลาก 2 นิ้วเลื่อน · แตะระบบ' : 'ลาก = หมุน · ล้อเมาส์ = ซูม · คลิกขวาลาก = เลื่อน · คลิกระบบ = ดูรายละเอียด · ลูกศร / + − = ควบคุมด้วยแป้นพิมพ์');
   const card = mk('section', 's3d-card'); card.hidden = true; card.setAttribute('aria-live', 'polite');
   const list = mk('nav', 's3d-list'); list.setAttribute('aria-label', 'รายชื่อระบบ แตะเพื่อซูมไปที่ระบบนั้น');
@@ -180,7 +189,7 @@ export async function mountScene3D(host, api) {
   dom.addEventListener('pointerup', (e) => {
     if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); const dt = performance.now() - down.t; down = null; if (moved > 8 || dt > 600) return;
     const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObjects(units.map((u) => u.pick), false)[0]; if (hit) focusOn(hit.object.userData.index); else if (focus.i >= 0) overview();
+    if (mode === 'campus') return; const hit = ray.intersectObjects(units.map((u) => u.pick), false)[0]; if (hit) focusOn(hit.object.userData.index); else if (focus.i >= 0) overview();
   });
   dom.addEventListener('keydown', (e) => {
     const k = e.key; const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); const t = controls.target.clone(); let ok = true;
@@ -190,7 +199,7 @@ export async function mountScene3D(host, api) {
     if (!ok) return; e.preventDefault(); placeCamera(s.theta, s.phi, s.radius, t); wake();
   });
   controls.addEventListener('change', () => wake());
-  controls.addEventListener('end', () => { const t = controls.target; const lim = Math.max(20, Math.hypot(...[gridOf(Math.max(1, stations.length)).cols * SPACING, gridOf(Math.max(1, stations.length)).rows * SPACING]) * 0.7); const h = Math.hypot(t.x, t.z); if (h > lim) { t.x *= lim / h; t.z *= lim / h; controls.update(); } });
+  controls.addEventListener('end', () => { const t = controls.target; if (mode === 'campus') return; const lim = Math.max(20, Math.hypot(...[gridOf(Math.max(1, stations.length)).cols * SPACING, gridOf(Math.max(1, stations.length)).rows * SPACING]) * 0.7); const h = Math.hypot(t.x, t.z); if (h > lim) { t.x *= lim / h; t.z *= lim / h; controls.update(); } });
 
   /* ---------- loop: draws only while something moves; stops when hidden / off screen ---------- */
   let raf = 0; let last = 0; let onScreen = true; let dead = false; let idleFrames = 0; const fpsGap = coarse ? 1000 / 40 : 0;
@@ -199,7 +208,8 @@ export async function mountScene3D(host, api) {
     raf = 0; if (dead) return; if (document.hidden || !onScreen) { return; }
     if (fpsGap && now - last < fpsGap) { raf = requestAnimationFrame(loop); return; } const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; clock.t += dt;
     stepFly(now); controls.update();
-    let busy = !!fly || controls.autoRotate || units.some((u) => u.tick) || people.length > 0;
+    if (mode === 'campus' && campus) campus.tick(clock.t);
+    let busy = (mode === 'campus' && !reduced) || !!fly || controls.autoRotate || units.some((u) => u.tick) || people.length > 0;
     if (!reduced) {
       for (const u of units) { if (u.tick) u.tick(clock.t, u.st.online > 0 && u.st.state === 'ok'); const d = u.target - u.shown; if (Math.abs(d) > 0.4) { u.shown += d * Math.min(1, dt * 6); u.dirty = true; busy = true; } else if (u.shown !== u.target) { u.shown = u.target; u.dirty = true; } if (u.dirty) paintUnit(u); }
       for (const p of people) { if (p.walking) { p.u += p.dir * dt * 0.045; if (p.u > 1) { p.u = 1; p.dir = -1; } else if (p.u < 0) { p.u = 0; p.dir = 1; } const [x1, z1, hx, hz] = walkAt(p.u, p.lane); p.group.position.set(x1, 0.22, z1); p.group.rotation.y = Math.atan2(hx * p.dir, hz * p.dir); p.pose(clock.t * 7 + p.u * 40, true); } else { p.group.position.set(p.stand[0], 0.22, p.stand[1]); p.group.rotation.y = p.stand[0] > 0 ? -0.5 : 0.5; p.group.rotation.z = Math.sin(clock.t * 1.4 + p.stand[0] * 2) * 0.02; } }
@@ -223,14 +233,14 @@ export async function mountScene3D(host, api) {
     stations = snap.stations;
     if (key !== structKey) { structKey = key; const keepFocus = focus.i >= 0 ? stations[focus.i] && stations[focus.i].key : ''; rebuild(); fitHome(); if (!camera.userData.placed) { placeCamera(home.az, home.polar, home.dist, home.target); camera.userData.placed = true; } focus.i = keepFocus ? stations.findIndex((s) => s.key === keepFocus) : -1; if (focus.i < 0) card.hidden = true; }
     else units.forEach((u, i) => { const st = stations[i]; const changed = st.value !== u.st.value || st.online !== u.st.online || st.stateText !== u.st.stateText; u.st = st; u.target = st.value || 0; if (changed) u.dirty = true; if (reduced) u.shown = u.target; });
-    drawList(); list.hidden = focus.i >= 0; if (focus.i >= 0) showCard(focus.i); wake();
+    drawList(); list.hidden = mode === 'campus' || focus.i >= 0; if (focus.i >= 0) showCard(focus.i); wake();
   }
   applyTheme(false); ro.disconnect(); ro.observe(host);
   return {
     update, resetView: overview,
     destroy() {
       dead = true; cancelAnimationFrame(raf); ro.disconnect(); if (io) io.disconnect(); document.removeEventListener('visibilitychange', onVis); controls.dispose(); clearWorld();
-      kit.dispose(); shadowTex.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch { /* already gone */ } host.replaceChildren(); host.classList.remove('s3d');
+      if (campus) { scene.remove(campus.group); campus.dispose(); } kit.dispose(); shadowTex.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch { /* already gone */ } host.replaceChildren(); host.classList.remove('s3d');
     },
   };
 }

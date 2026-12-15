@@ -29,12 +29,15 @@ const MODELS = {
     for (const z of [-0.64, 0.64]) { B(a, 0.62, 0.16, 0.03, '#dc2626', -0.45, 1.0, z); B(a, 0.16, 0.62, 0.03, '#dc2626', -0.45, 0.77, z); }
     for (const x of [-1.0, 1.2]) for (const z of [-0.6, 0.6]) C(a, 0.3, 0.3, 0.22, '#111827', x, 0.3, z, {}, Math.PI / 2);
     const r = B(a, 0.36, 0.1, 0.5, '#ef4444', 1.3, 1.27, 0, { e: 0.1 }); const bl = B(a, 0.36, 0.1, 0.5, '#3b82f6', 1.7, 1.27, 0, { e: 0.1 }); B(a, 0.7, 0.04, 0.5, '#e2e8f0', 1.5, 1.3, 0); r.material = r.material.clone(); bl.material = bl.material.clone();
+    B(g, 3.2, 0.02, 2.2, '#4b5563', 0, 0, 0); for (let q = -3; q <= 3; q++) B(g, 0.35, 0.025, 0.06, '#f8fafc', q * 0.42, 0, 0.95);   // the ambulance bay: tarmac + marking
     return { group: g, tick: (t, live) => { const on = live && Math.floor(t * 4) % 2 === 0; r.material.emissiveIntensity = live ? (on ? 1.4 : 0.1) : 0.1; bl.material.emissiveIntensity = live ? (on ? 0.1 : 1.4) : 0.1; } };
   },
   hrd(k, col) {   // training room: whiteboard, lectern, 3 × 2 desks with chairs
     const { B, THREE } = k; const g = new THREE.Group(); B(g, 3.4, 0.08, 3.0, '#e8edf5', 0, 0, 0); B(g, 2.4, 1.1, 0.08, '#ffffff', 0, 0.9, -1.35); B(g, 2.5, 0.06, 0.1, k.mix(col, 0.8), 0, 0.84, -1.34); B(g, 2.5, 0.06, 0.1, k.mix(col, 0.8), 0, 2.0, -1.34);
     B(g, 0.9, 0.5, 0.06, '#38bdf8', -0.5, 1.25, -1.3); B(g, 0.7, 0.06, 0.06, '#f59e0b', 0.5, 1.5, -1.3); B(g, 0.5, 0.06, 0.06, '#10b981', 0.4, 1.3, -1.3); B(g, 0.55, 0.95, 0.4, k.mix(col, 0.9), -1.15, 0.08, -0.7);
     for (let r = 0; r < 2; r++) for (let c = -1; c <= 1; c++) { const x = c * 1.0; const z = 0.05 + r * 1.0; B(g, 0.8, 0.5, 0.45, '#d9c7a6', x, 0.08, z); B(g, 0.84, 0.05, 0.5, '#efe3c8', x, 0.58, z); B(g, 0.32, 0.03, 0.22, '#334155', x, 0.64, z); B(g, 0.4, 0.4, 0.4, k.mix(col, 1.1), x, 0.08, z + 0.5); B(g, 0.4, 0.4, 0.06, k.mix(col, 1.1), x, 0.48, z + 0.7); }
+    for (let r = 0; r < 2; r++) for (let c = -1; c <= 1; c++) { const x = c * 1.0; const z = 0.05 + r * 1.0; k.S(g, 0.13, '#f1c9a5', x, 0.95, z + 0.52); k.B(g, 0.3, 0.32, 0.2, k.mix(col, 0.9), x, 0.5, z + 0.52); }   // students
+    k.B(g, 0.05, 0.3, 0.05, '#475569', -1.15, 1.03, -0.7); k.B(g, 0.2, 0.05, 0.05, '#111827', -1.1, 1.3, -0.7); k.B(g, 0.9, 0.5, 0.5, '#e2e8f0', 1.45, 0, -1.0); k.B(g, 0.7, 0.05, 0.4, '#111827', 1.45, 0.5, -1.0);   // lectern mic + projector
     return { group: g };
   },
   ec(k, col) {   // research ethics: lab bench with microscope, flasks, documents and a shield
@@ -44,6 +47,8 @@ const MODELS = {
     const sh = new THREE.Shape(); sh.moveTo(0, 0.95); sh.lineTo(0.62, 0.75); sh.lineTo(0.62, 0.15); sh.quadraticCurveTo(0.62, -0.5, 0, -0.85); sh.quadraticCurveTo(-0.62, -0.5, -0.62, 0.15); sh.lineTo(-0.62, 0.75); sh.closePath();
     const sm = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.14, bevelEnabled: false }), k.M('#16a34a')); sm.position.set(1.15, 1.4, 0.7); sm.rotation.y = -0.5; g.add(sm);
     B(g, 0.14, 0.52, 0.04, '#ffffff', 1.15, 1.23, 0.88, {}, -0.5); B(g, 0.46, 0.14, 0.04, '#ffffff', 1.15, 1.42, 0.88, {}, -0.5); C(g, 0.06, 0.06, 0.55, '#475569', 1.15, 0.0, 0.7); B(g, 0.6, 0.06, 0.4, '#475569', 1.15, 0, 0.7);
+    B(g, 1.3, 0.5, 0.6, '#d9c7a6', -0.5, 0, 1.05); B(g, 0.46, 0.04, 0.34, '#334155', -0.85, 0.5, 1.05); B(g, 0.46, 0.3, 0.03, '#60a5fa', -0.85, 0.52, 0.88, { e: 0.3 }); for (let q = 0; q < 3; q++) B(g, 0.36, 0.03, 0.26, q % 2 ? '#e2e8f0' : '#ffffff', -0.2, 0.5 + q * 0.03, 1.05); B(g, 0.14, 0.12, 0.14, '#16a34a', 0.2, 0.5, 1.15);   // committee table: laptop (online submission), protocols, approval stamp
+    C(g, 0.04, 0.05, 1.0, '#94a3b8', -1.45, 0, 0.55); B(g, 0.95, 0.05, 0.05, '#f59e0b', -1.45, 1.0, 0.55); for (const dx of [-0.42, 0.42]) { C(g, 0.17, 0.17, 0.03, '#fbbf24', -1.45 + dx, 0.62, 0.55, {}, 0, 0, 12); B(g, 0.015, 0.36, 0.015, '#cbd5e1', -1.45 + dx, 0.66, 0.55); }   // scales of justice
     return { group: g };
   },
   vaccine(k, col) {   // vaccine: fridge, cold box, vials, and a big syringe
@@ -78,30 +83,40 @@ const MODELS = {
   plan(k, col) {   // plan / KPI: bar chart board and a target
     const { B, C, THREE } = k; const g = new THREE.Group(); B(g, 2.6, 1.6, 0.1, '#f8fafc', 0, 0.5, -1.0); [0.5, 0.9, 0.7, 1.15].forEach((h, i) => B(g, 0.32, h, 0.1, i % 2 ? '#10b981' : col, -0.8 + i * 0.5, 0.6, -0.92));
     const t = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.09, 8, 20), k.M('#dc2626')); t.position.set(0.9, 0.65, 0.6); t.rotation.y = -0.4; g.add(t); const t2 = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.07, 8, 16), k.M('#f8fafc')); t2.position.set(0.9, 0.65, 0.6); t2.rotation.y = -0.4; g.add(t2);
-    C(g, 0.08, 0.08, 0.5, '#ef4444', 0.9, 0.5, 0.6, {}, 0, 0, 10); B(g, 0.5, 0.08, 0.4, '#475569', 0.9, 0, 0.6); B(g, 1.3, 0.55, 0.7, '#d9c7a6', -0.7, 0, 0.5); return { group: g };
+    C(g, 0.08, 0.08, 0.5, '#ef4444', 0.9, 0.5, 0.6, {}, 0, 0, 10); B(g, 0.5, 0.08, 0.4, '#475569', 0.9, 0, 0.6); B(g, 1.3, 0.55, 0.7, '#d9c7a6', -0.7, 0, 0.5); [[-1.1, 1.4, 0.8, col], [-0.7, 1.15, 1.0, '#f59e0b'], [-0.3, 0.9, 1.2, '#16a34a'], [0.2, 0.65, 0.9, '#8b5cf6']].forEach(([x, y, len, c]) => B(g, len, 0.12, 0.04, c, x + len / 2 - 0.2, y, -0.93));   // Gantt bars on the board
+    B(g, 0.5, 0.03, 0.34, '#334155', -0.9, 0.55, 0.5); B(g, 0.5, 0.3, 0.03, '#60a5fa', -0.9, 0.57, 0.34, { e: 0.3 }); B(g, 0.14, 0.02, 0.14, '#fde047', -0.35, 0.55, 0.6); B(g, 0.14, 0.02, 0.14, '#fb7185', -0.18, 0.55, 0.45);   // laptop + sticky notes
+    return { group: g };
   },
   dental(k, col) {   // dental chair + lamp
     const { B, C, THREE } = k; const g = new THREE.Group(); B(g, 0.9, 0.25, 0.9, '#334155', 0, 0, 0); C(g, 0.12, 0.12, 0.6, '#94a3b8', 0, 0.25, 0); B(g, 0.8, 0.2, 1.1, col, 0, 0.85, 0.1); B(g, 0.8, 0.9, 0.2, col, 0, 1.0, -0.6, {}, 0); B(g, 0.4, 0.3, 0.16, k.mix(col, 1.3), 0, 1.85, -0.62);
-    C(g, 0.04, 0.04, 1.6, '#cbd5e1', 1.0, 0, -0.6); B(g, 0.9, 0.05, 0.05, '#cbd5e1', 0.55, 1.6, -0.6); B(g, 0.5, 0.2, 0.4, '#f8fafc', 0.2, 1.5, -0.6, { e: 0.4 }); B(g, 0.5, 0.5, 0.5, '#e2e8f0', -1.1, 0, 0.5); return { group: g };
+    C(g, 0.04, 0.04, 1.6, '#cbd5e1', 1.0, 0, -0.6); B(g, 0.9, 0.05, 0.05, '#cbd5e1', 0.55, 1.6, -0.6); B(g, 0.5, 0.2, 0.4, '#f8fafc', 0.2, 1.5, -0.6, { e: 0.4 }); B(g, 0.5, 0.5, 0.5, '#e2e8f0', -1.1, 0, 0.5); for (let q = 0; q < 3; q++) B(g, 0.04, 0.03, 0.26, ['#94a3b8', '#38bdf8', '#cbd5e1'][q], -1.25 + q * 0.12, 0.5, 0.5); B(g, 0.5, 0.35, 0.05, '#0f172a', 1.3, 0.9, -0.9); B(g, 0.44, 0.28, 0.02, '#7dd3fc', 1.3, 0.93, -0.87, { e: 0.4 }); C(g, 0.04, 0.04, 0.9, '#94a3b8', 1.3, 0, -0.9);   // instrument tray + x-ray screen
+    return { group: g };
   },
   pt(k, col) {   // physical therapy: bed + parallel bars
     const { B, C, THREE } = k; const g = new THREE.Group(); B(g, 1.6, 0.5, 0.85, '#e2e8f0', -0.95, 0, -0.2); B(g, 1.6, 0.14, 0.85, '#2dd4bf', -0.95, 0.5, -0.2); B(g, 0.45, 0.1, 0.7, '#f8fafc', -1.55, 0.64, -0.2);
-    for (const z of [0.55, 1.2]) { C(g, 0.04, 0.04, 0.85, '#94a3b8', 0.35, 0, z); C(g, 0.04, 0.04, 0.85, '#94a3b8', 1.85, 0, z); B(g, 1.5, 0.05, 0.05, '#cbd5e1', 1.1, 0.85, z); } B(g, 1.7, 0.02, 0.9, '#cbd5e1', 1.1, 0, 0.88); return { group: g };
+    for (const z of [0.55, 1.2]) { C(g, 0.04, 0.04, 0.85, '#94a3b8', 0.35, 0, z); C(g, 0.04, 0.04, 0.85, '#94a3b8', 1.85, 0, z); B(g, 1.5, 0.05, 0.05, '#cbd5e1', 1.1, 0.85, z); } B(g, 1.7, 0.02, 0.9, '#cbd5e1', 1.1, 0, 0.88); k.S(g, 0.32, col, 0.1, 0.32, 1.45); k.S(g, 0.14, '#f59e0b', -1.0, 0.14, 1.2); B(g, 0.12, 0.1, 0.4, '#f8fafc', -1.55, 0.04, 0.9);   // exercise ball, a small weight, a towel
+    return { group: g };
   },
   doc(k, col) {   // documents: filing cabinets + paper stacks
     const { B, THREE } = k; const g = new THREE.Group(); [-1, 0, 1].forEach((x, i) => { B(g, 0.9, 1.3 + (i === 1 ? 0.3 : 0), 0.7, '#94a3b8', x, 0, -0.4); [0.2, 0.6, 1.0].forEach((y) => { B(g, 0.7, 0.04, 0.02, '#475569', x, y, -0.04); B(g, 0.2, 0.05, 0.03, '#f8fafc', x, y + 0.12, -0.03); }); });
-    B(g, 1.0, 0.1, 0.7, '#f8fafc', 0.4, 0, 0.8); B(g, 0.9, 0.1, 0.65, '#e2e8f0', 0.4, 0.1, 0.8, {}, 0.15); B(g, 0.8, 0.1, 0.6, col, 0.4, 0.2, 0.8, {}, -0.1); return { group: g };
+    B(g, 1.0, 0.1, 0.7, '#f8fafc', 0.4, 0, 0.8); B(g, 0.9, 0.1, 0.65, '#e2e8f0', 0.4, 0.1, 0.8, {}, 0.15); B(g, 0.8, 0.1, 0.6, col, 0.4, 0.2, 0.8, {}, -0.1); B(g, 1.3, 0.5, 0.6, '#d9c7a6', -1.0, 0, 1.0); B(g, 0.5, 0.03, 0.4, '#ffffff', -1.25, 0.5, 1.0); const st = B(g, 0.2, 0.22, 0.2, '#dc2626', -0.75, 0.5, 1.0);   // desk + sheet + rubber stamp
+    return { group: g, tick: (t, live) => { st.position.y = 0.5 + 0.11 + (live ? 0.1 * Math.max(0, Math.sin(t * 3)) : 0.04); } };
+    return { group: g };
   },
   visit(k, col) {   // home visits / map: a house and a map pin
     const { B, S, THREE } = k; const g = new THREE.Group(); B(g, 1.5, 1.0, 1.3, '#fde68a', -0.5, 0, -0.3); const roof = new THREE.Mesh(new THREE.ConeGeometry(1.2, 0.8, 4), k.M('#dc2626')); roof.position.set(-0.5, 1.4, -0.3); roof.rotation.y = Math.PI / 4; g.add(roof);
-    B(g, 0.4, 0.65, 0.04, '#78350f', -0.5, 0, 0.37); B(g, 0.36, 0.34, 0.04, '#7dd3fc', -1.0, 0.4, 0.37); const pin = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.65, 12), k.M('#ef4444')); pin.rotation.x = Math.PI; pin.position.set(1.1, 1.0, 0.4); pin.userData.keep = true; g.add(pin); S(g, 0.26, '#ef4444', 1.1, 1.45, 0.4); S(g, 0.09, '#ffffff', 1.1, 1.45, 0.64); B(g, 0.9, 0.04, 0.7, '#bbf7d0', 1.1, 0, 0.4); return { group: g, tick: (t) => { pin.position.y = 1.0 + Math.sin(t * 2) * 0.05; } };
+    B(g, 0.4, 0.65, 0.04, '#78350f', -0.5, 0, 0.37); B(g, 0.36, 0.34, 0.04, '#7dd3fc', -1.0, 0.4, 0.37); const pin = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.65, 12), k.M('#ef4444')); pin.rotation.x = Math.PI; pin.position.set(1.1, 1.0, 0.4); pin.userData.keep = true; g.add(pin); S(g, 0.26, '#ef4444', 1.1, 1.45, 0.4); S(g, 0.09, '#ffffff', 1.1, 1.45, 0.64); B(g, 0.9, 0.04, 0.7, '#bbf7d0', 1.1, 0, 0.4); B(g, 0.5, 0.02, 1.8, '#d1d5db', -0.5, 0, 1.0); { const tr = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.8, 7), k.M('#3f9b5a')); tr.position.set(-1.45, 0.65, 0.6); g.add(tr); B(g, 0.08, 0.3, 0.08, '#7c5a3a', -1.45, 0, 0.6); }   // path + tree
+    B(g, 0.7, 0.04, 0.5, '#f8fafc', 1.1, 0.04, -0.4); B(g, 0.5, 0.01, 0.03, '#38bdf8', 1.1, 0.085, -0.4);   // folded map
+    return { group: g, tick: (t) => { pin.position.y = 1.0 + Math.sin(t * 2) * 0.05; } };
   },
   fte(k, col) {   // workforce plan: a small organisation chart
-    const { B, THREE } = k; const g = new THREE.Group(); B(g, 0.9, 0.5, 0.5, col, 0, 1.4, -0.5); [-1.1, 0, 1.1].forEach((x) => { B(g, 0.8, 0.4, 0.45, k.mix(col, 1.25), x, 0.6, 0.2); B(g, 0.06, 0.4, 0.06, '#94a3b8', x, 1.0, -0.15); }); B(g, 2.3, 0.06, 0.06, '#94a3b8', 0, 1.2, -0.15); B(g, 0.06, 0.3, 0.06, '#94a3b8', 0, 1.2, -0.5); B(g, 3.0, 0.06, 1.7, '#e2e8f0', 0, 0, -0.1); return { group: g };
+    const { B, THREE } = k; const g = new THREE.Group(); B(g, 0.9, 0.5, 0.5, col, 0, 1.4, -0.5); [-1.1, 0, 1.1].forEach((x) => { B(g, 0.8, 0.4, 0.45, k.mix(col, 1.25), x, 0.6, 0.2); B(g, 0.06, 0.4, 0.06, '#94a3b8', x, 1.0, -0.15); }); B(g, 2.3, 0.06, 0.06, '#94a3b8', 0, 1.2, -0.15); B(g, 0.06, 0.3, 0.06, '#94a3b8', 0, 1.2, -0.5); B(g, 3.0, 0.06, 1.7, '#e2e8f0', 0, 0, -0.1); B(g, 2.2, 0.45, 0.8, '#d9c7a6', 0, 0, 1.0); for (let q = 0; q < 5; q++) B(g, 0.26, 0.12 + 0.1 * q, 0.26, q === 4 ? col : '#38bdf8', -0.8 + q * 0.4, 0.45, 1.0);   // desk with a rising headcount bar chart
+    return { group: g };
   },
   web(k, col) {   // generic website: monitor + server rack
     const { B, THREE } = k; const g = new THREE.Group(); B(g, 1.5, 0.9, 0.08, '#0f172a', -0.5, 0.85, -0.2); B(g, 1.36, 0.76, 0.02, k.mix(col, 1.1), -0.5, 0.92, -0.15, { e: 0.35 }); B(g, 0.12, 0.5, 0.12, '#475569', -0.5, 0.35, -0.2); B(g, 0.7, 0.06, 0.4, '#475569', -0.5, 0.3, -0.2); B(g, 1.1, 0.3, 0.7, '#d9c7a6', -0.5, 0, 0.5);
-    B(g, 0.8, 1.7, 0.7, '#1f2937', 1.2, 0, -0.1); [0.3, 0.7, 1.1, 1.45].forEach((y, i) => { B(g, 0.66, 0.2, 0.04, '#334155', 1.2, y, 0.27); B(g, 0.06, 0.06, 0.04, i % 2 ? '#22c55e' : '#38bdf8', 1.0, y + 0.07, 0.3, { e: 0.9 }); }); return { group: g };
+    B(g, 0.8, 1.7, 0.7, '#1f2937', 1.2, 0, -0.1); [0.3, 0.7, 1.1, 1.45].forEach((y, i) => { B(g, 0.66, 0.2, 0.04, '#334155', 1.2, y, 0.27); B(g, 0.06, 0.06, 0.04, i % 2 ? '#22c55e' : '#38bdf8', 1.0, y + 0.07, 0.3, { e: 0.9 }); }); B(g, 0.6, 0.03, 0.2, '#e2e8f0', -0.5, 0.3, 0.45); k.C(g, 0.07, 0.07, 0.14, '#ffffff', 0.0, 0.3, 0.5, {}, 0, 0, 10); B(g, 0.3, 0.02, 0.4, '#38bdf8', -1.1, 0.3, 0.5);   // keyboard, mug, mouse pad
+    return { group: g };
   },
 };
 export const MODEL_IDS = Object.keys(MODELS);
