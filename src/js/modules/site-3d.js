@@ -166,6 +166,13 @@ export async function mountScene3D(host, api) {
   const hourNow = () => (TODS[todIdx] !== null ? TODS[todIdx] : new Date().getHours() + new Date().getMinutes() / 60);
   const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const mixC = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), cl(t));
+  // reflections: a small procedural sky (gradient + sun disc) → PMREM → scene.environment; its strength follows the time of day
+  const pm = new THREE.PMREMGenerator(renderer); let envTex = null;
+  function makeEnv() {
+    const es = new THREE.Scene(); const c = document.createElement('canvas'); c.width = 4; c.height = 128; const q = c.getContext('2d'); const gr = q.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#2f6fc0'); gr.addColorStop(0.5, '#bfdcf2'); gr.addColorStop(0.52, '#8aa07a'); gr.addColorStop(1, '#4a5a3d'); q.fillStyle = gr; q.fillRect(0, 0, 4, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; es.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide }))); const sunM = new THREE.Mesh(new THREE.SphereGeometry(4, 12, 8), new THREE.MeshBasicMaterial({ color: '#fff5d6' })); sunM.position.set(24, 28, 22); es.add(sunM);
+    envTex = pm.fromScene(es, 0.03).texture; scene.environment = envTex; t.dispose();
+  }
   function campusSky() {
     skyAt = performance.now(); const h = hourNow(); const ang = ((h - 6) / 12) * Math.PI; const e = Math.sin(ang); const day = cl((e + 0.06) / 0.4); const warm = cl(1 - Math.abs(e - 0.08) / 0.24); const wet = rain ? 0.65 : 0;
     let top = mixC('#0a1230', '#3b8be0', day); let hor = mixC('#1c2b52', '#d3eaf8', day); hor = mixC(hor, '#ffb77c', warm * 0.75 * (1 - wet)); top = mixC(top, '#6d7fb5', warm * 0.35 * (1 - wet));
@@ -175,7 +182,7 @@ export async function mountScene3D(host, api) {
     ground.material.color.copy(mixC('#1c3326', '#6c9c4c', day)).multiplyScalar(wet ? 0.8 : 1);
     sun.position.set(Math.cos(ang) * 48, Math.max(0.1, e) * 50 + 5, 16 + (1 - day) * 4); sun.target.position.set(0, 0, -8); sun.color.copy(mixC(mixC('#fff3df', '#ffd2a0', warm), '#8fa8ff', 1 - day)); sun.intensity = (0.12 + 1.5 * day) * (rain ? 0.45 : 1); sun.castShadow = day > 0.08 && !rain;
     for (const l of scene.children) if (l.isHemisphereLight) { l.color.copy(hor); l.groundColor.set('#4f5a3a'); l.intensity = (0.34 + 0.75 * day) * (rain ? 0.85 : 1); }
-    renderer.toneMappingExposure = 0.9 + 0.2 * day; if (campus) { campus.setNight(e < 0.14); campus.setRain(rain); }
+    renderer.toneMappingExposure = 0.9 + 0.2 * day; if (!envTex) makeEnv(); scene.environmentIntensity = 0.12 + 0.75 * day * (rain ? 0.6 : 1); if (campus) { campus.setNight(e < 0.14); campus.setRain(rain); }
     const [ic, nm] = TOD_UI[todIdx]; const sp = bNight.querySelectorAll('span'); if (sp[0]) sp[0].textContent = ic; if (sp[1]) sp[1].textContent = ` ${nm}`; bNight.title = `เวลาในแผนที่: ${nm} (แตะเพื่อเปลี่ยน)`;
   }
   function setMode(m) {
@@ -297,7 +304,7 @@ export async function mountScene3D(host, api) {
     update, resetView: overview,
     destroy() {
       dead = true; stopTour(); cancelAnimationFrame(raf); ro.disconnect(); if (io) io.disconnect(); document.removeEventListener('visibilitychange', onVis); controls.dispose(); clearWorld();
-      if (campus) { scene.remove(campus.group); campus.dispose(); } kit.dispose(); shadowTex.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch { /* already gone */ } host.replaceChildren(); host.classList.remove('s3d');
+      if (campus) { scene.remove(campus.group); campus.dispose(); } kit.dispose(); shadowTex.dispose(); pm.dispose(); if (envTex) envTex.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch { /* already gone */ } host.replaceChildren(); host.classList.remove('s3d');
     },
   };
 }

@@ -39,10 +39,13 @@ export function buildCampus(kit, opt = {}) {
   const lamp = (g, x, y, h = 1.25) => { C(g, 0.03, 0.04, h, '#64748b', X(x), 0, y, {}, 0, 0, 6); wb(g, 0.22, 0.05, 0.1, '#e2e8f0', X(x), h, y); };
   const car = (g, x, y, col, along = 'y', yaw = 0) => {   // a small car; `along` = the way its length points
     const c = new THREE.Group(); c.position.set(X(x), 0, y); if (along === 'x') c.rotation.y = Math.PI / 2; else c.rotation.y = yaw;
-    B(c, 0.44, 0.17, 0.92, col, 0, 0.05, 0); B(c, 0.38, 0.15, 0.5, kit.mix(col, 1.15), 0, 0.2, -0.04); B(c, 0.39, 0.1, 0.34, '#bae6fd', 0, 0.22, -0.04); g.add(c); return c;
+    B(c, 0.44, 0.17, 0.92, col, 0, 0.05, 0); B(c, 0.38, 0.15, 0.5, kit.mix(col, 1.15), 0, 0.2, -0.04); B(c, 0.39, 0.1, 0.34, '#2b3a47', 0, 0.22, -0.04);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(c, 0.07, 0.15, 0.16, '#14171b', sx * 0.235, 0, sz * 0.29);   // wheels
+    for (const sx of [-1, 1]) { B(c, 0.09, 0.04, 0.02, '#fff4c4', sx * 0.14, 0.12, 0.465); B(c, 0.09, 0.04, 0.02, '#c8202a', sx * 0.14, 0.12, -0.465); }   // head / tail lights
+    g.add(c); return c;
   };
   const WIN = [];   // every window / lamp head: rebuilt as ONE instanced mesh that glows at night
-  const wb = (g, w, h, d, c, x, y, z) => { B(g, w, h, d, c, x, y, z); WIN.push([x, y + h / 2, z, w * 1.05, h * 1.05, Math.max(d, 0.06) * 1.7]); };
+  const GLASS = []; const wb = (g, w, h, d, c, x, y, z) => { if (w < 0.2 || h < 0.1) B(g, w, h, d, c, x, y, z); else GLASS.push([x, y + h / 2, z, w, h, Math.max(d, 0.05), c]); WIN.push([x, y + h / 2, z, w * 1.05, h * 1.05, Math.max(d, 0.06) * 1.7]); };
   /** windows on all four faces of a block */
   const facade = (g, x0, y0, x1, y1, floors, fh, z0 = 0, col = '#9ec9e8', step = 0.78, wW = 0.46) => {
     for (let f = 0; f < floors; f++) {
@@ -183,10 +186,31 @@ export function buildCampus(kit, opt = {}) {
 
   /* ================================================================ the back of the hospital */
   const bk2 = L.back;
-  { const w = bk2.ward; bx(stat, w.x0, w.y0, w.x1, w.y1, w.h, '#f1e7cd'); bx(stat, w.x0 - 0.08, w.y0 - 0.08, w.x1 + 0.08, w.y1 + 0.08, 0.1, '#e5d6ae', w.h); hip(stat, w.x0 - 0.2, w.y0 - 0.2, w.x1 + 0.2, w.y1 + 0.2, 1.05, '#b3302a', w.h + 0.1);
-    facade(stat, w.x0, w.y0, w.x1, w.y1, 3, 0.62, 0.1, '#8fc1de', 0.9, 0.44); for (let k = 0; k < 4; k++) B(stat, 0.3, 0.2, 0.18, '#e5e7eb', X(w.x0 + 1.4 + k * 1.9), 0.9, w.y1 + 0.1);   // aircon units
-    bx(stat, 14.4, w.y1, 17.6, w.y1 + 0.9, 0.08, '#b3302a', 0.85); for (const x of [14.5, 17.5]) cyl(stat, 0.06, 0.85, '#e2e8f0', x, w.y1 + 0.82, 0, 6); B(stat, 0.7, 0.95, 0.05, '#7dd3fc', X(16), 0, w.y1 + 0.03);   // porch
-    board(stat, w.name, 2.3, 0.4, 16, w.y1 + 0.05, w.h + 0.05, '#0891b2', '#ffffff'); tag('วอร์ดเด็ก (ตึกเก่า)', (w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2, w.h + 2.0, '#be185d'); }
+  { const w = bk2.ward; const fh2 = w.h / 2;   // old children's ward: two storeys, about 20 years old (faded paint, damp base, stains, rusty rails, tired roof)
+    bx(stat, w.x0, w.y0, w.x1, w.y1, w.h, '#f7f5ee'); bx(stat, w.x0 - 0.02, w.y0 - 0.02, w.x1 + 0.02, w.y1 + 0.02, 0.32, '#9a9a78');                  // dull cream walls + damp, mossy base
+    for (let f = 0; f < 2; f++) { bx(stat, w.x0 - 0.05, w.y0 - 0.05, w.x1 + 0.05, w.y1 + 0.05, 0.07, '#e4e1d6', f * fh2 + fh2 - 0.04); }                 // floor bands (stained concrete)
+    bx(stat, w.x0 - 0.1, w.y0 - 0.1, w.x1 + 0.1, w.y1 + 0.1, 0.14, '#ece9df', w.h); bx(stat, w.x0 - 0.1, w.y0 - 0.1, w.x1 + 0.1, w.y1 + 0.1, 0.03, '#8d8a7c', w.h + 0.14);   // flat concrete roof slab (stained)
+    for (const [a, b, c, d] of [[w.x0 - 0.1, w.y0 - 0.1, w.x1 + 0.1, w.y0 - 0.03], [w.x0 - 0.1, w.y1 + 0.03, w.x1 + 0.1, w.y1 + 0.1], [w.x0 - 0.1, w.y0 - 0.1, w.x0 - 0.03, w.y1 + 0.1], [w.x1 + 0.03, w.y0 - 0.1, w.x1 + 0.1, w.y1 + 0.1]]) bx(stat, a, b, c, d, 0.3, '#f3f1e8', w.h + 0.14);   // parapet
+    for (let k = 0; k < 5; k++) bx(stat, w.x0 + 0.6 + k * 1.6, w.y0 + 0.5 + hash(k, 71) * 3.5, w.x0 + 1.2 + k * 1.6, w.y0 + 0.9 + hash(k, 71) * 3.5, 0.015, k % 2 ? '#6f7a52' : '#7a6a55', w.h + 0.17);   // moss / water stains on the roof
+    cyl(stat, 0.3, 0.55, '#b9bfc4', w.x0 + 1.4, w.y0 + 1.2, w.h + 0.17, 12); cyl(stat, 0.3, 0.55, '#b9bfc4', w.x0 + 2.3, w.y0 + 1.2, w.h + 0.17, 12); bx(stat, w.x1 - 2.2, w.y0 + 0.6, w.x1 - 1.4, w.y0 + 1.3, 0.35, '#cfd3d6', w.h + 0.17);   // water tanks + stair head
+    // windows: tired aluminium frames with sills, rust/rain streaks under each
+    for (let f = 0; f < 2; f++) { const zz = f * fh2 + fh2 * 0.32;
+      for (let x = w.x0 + 0.55; x < w.x1 - 0.35; x += 0.95) { for (const face of [w.y1 + 0.02, w.y0 - 0.02]) { B(stat, 0.52, fh2 * 0.46, 0.05, '#78a0b5', X(x), zz, face); B(stat, 0.6, 0.05, 0.1, '#b8b09c', X(x), zz - 0.05, face + (face > w.y0 + 1 ? 0.03 : -0.03)); B(stat, 0.52, 0.025, 0.02, '#9aa4a8', X(x), zz + fh2 * 0.23, face + (face > w.y0 + 1 ? 0.03 : -0.03)); if (hash(x * 7, f + (face > w.y0 + 1 ? 1 : 3)) > 0.35) B(stat, 0.07, 0.3 + hash(x, f) * 0.25, 0.02, '#a49b82', X(x + 0.1), zz - 0.35, face + (face > w.y0 + 1 ? 0.025 : -0.025)); } }
+      for (let y = w.y0 + 0.55; y < w.y1 - 0.35; y += 0.95) for (const face of [w.x1 + 0.02, w.x0 - 0.02]) { B(stat, 0.05, fh2 * 0.46, 0.5, '#78a0b5', X(face), zz, y); B(stat, 0.1, 0.05, 0.58, '#b8b09c', X(face) + (face > w.x0 + 1 ? 0.03 : -0.03), zz - 0.05, y); } }
+    for (let k = 0; k < 14; k++) { const face = k % 2; const x = w.x0 + 0.3 + hash(k, 31) * (w.x1 - w.x0 - 0.6); const sz = 0.25 + hash(k, 32) * 0.4; B(stat, sz, sz * 0.7, 0.02, ['#c4b894', '#e6dfc8', '#b0a888'][k % 3], X(x), 0.5 + hash(k, 33) * 1.2, face ? w.y1 + 0.028 : w.y0 - 0.028); }   // flaking / patched paint
+    for (let k = 0; k < 6; k++) B(stat, 0.1 + hash(k, 41) * 0.08, 0.5 + hash(k, 42) * 0.6, 0.02, '#8d836a', X(w.x0 + 0.3 + k * ((w.x1 - w.x0 - 0.6) / 5)), w.h - 1.0, w.y1 + 0.027);   // rain streaks down from the roof edge
+    // first-floor front walkway: old concrete slab on columns, rusty steel rail, stairs at one end
+    bx(stat, w.x0 + 0.2, w.y1, w.x1 - 0.2, w.y1 + 0.55, 0.09, '#b8ae92', fh2 - 0.04); for (let x = w.x0 + 0.4; x < w.x1 - 0.2; x += 1.9) cyl(stat, 0.07, fh2 - 0.04, '#cfc6aa', x, w.y1 + 0.5, 0, 6);
+    bx(stat, w.x0 + 0.2, w.y1 + 0.52, w.x1 - 0.2, w.y1 + 0.55, 0.03, '#9c5a2e', fh2 + 0.5); bx(stat, w.x0 + 0.2, w.y1 + 0.52, w.x1 - 0.2, w.y1 + 0.55, 0.03, '#9c5a2e', fh2 + 0.08); for (let x = w.x0 + 0.25; x < w.x1 - 0.2; x += 0.3) B(stat, 0.02, 0.48, 0.02, '#8a5128', X(x), fh2 + 0.07, w.y1 + 0.535);
+    for (let k = 0; k < 6; k++) bx(stat, w.x1 - 1.6 + k * 0.22, w.y1 + 0.55, w.x1 - 1.4 + k * 0.22, w.y1 + 1.4, 0.1, '#b0a68b', k * 0.16);   // stair
+    // old air-conditioners (yellowed, drip stains), cable runs, a small dish, mossy weeds along the base
+    for (let k = 0; k < 5; k++) { const x = w.x0 + 1.2 + k * 1.6; B(stat, 0.34, 0.22, 0.2, '#d6cfae', X(x), 0.2 + fh2 * 0.95, w.y1 + 0.62); B(stat, 0.05, 0.4, 0.02, '#8f8a73', X(x + 0.08), 0.0 + fh2 * 0.95 - 0.18, w.y1 + 0.55); }
+    for (let x = w.x0 + 0.1; x < w.x1; x += 0.7) if (hash(x * 11, 51) > 0.35) bush(stat, x, w.y1 + 0.12 + hash(x, 52) * 0.1, 0.16 + hash(x, 53) * 0.12);
+    C(stat, 0.2, 0.2, 0.04, '#cbd5e1', X(w.x1 - 1.2), w.h + 0.75, w.y0 + 1.2, {}, 0.5, 0, 12); B(stat, 0.03, 0.4, 0.03, '#64748b', X(w.x1 - 1.2), w.h + 0.4, w.y0 + 1.2);   // dish
+    bx(stat, w.x0 + 1.0, w.y1 + 0.04, w.x0 + 2.4, w.y1 + 1.1, 0.04, '#7d8088', 0.03);                                                                   // cracked concrete apron
+    for (let k = 0; k < 5; k++) B(stat, 0.5 + hash(k, 61), 0.005, 0.015, '#3d4048', X(w.x0 + 1.6 + hash(k, 62) * 0.5), 0.08, w.y1 + 0.2 + k * 0.17);    // cracks
+    bx(stat, 14.4, w.y1 + 0.55, 17.6, w.y1 + 1.2, 0.08, '#9a4a3c', 0.85); for (const x of [14.5, 17.5]) cyl(stat, 0.06, 0.85, '#cfc6aa', x, w.y1 + 1.15, 0, 6); B(stat, 0.7, 0.95, 0.05, '#6f98ad', X(16), 0, w.y1 + 0.03);   // porch (faded)
+    board(stat, w.name, 2.3, 0.4, 16, w.y1 + 0.06, w.h - 0.35, '#4f8196', '#f4f4ec'); tag('วอร์ดเด็ก (ตึกเก่า)', (w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2, w.h + 2.0, '#be185d'); }
   { const d = bk2.dorm; bx(stat, d.x0, d.y0, d.x1, d.y1, d.h, '#e9d5ff'); bx(stat, d.x0 - 0.08, d.y0 - 0.08, d.x1 + 0.08, d.y1 + 0.08, 0.14, '#7c3aed', d.h); facade(stat, d.x0, d.y0, d.x1, d.y1, 4, 0.62, 0.12, '#93c5fd', 0.8, 0.4);
     for (const x of [d.x0 + 1.0, d.x0 + 2.0]) cyl(stat, 0.28, 0.5, '#94a3b8', x, d.y0 + 0.9, d.h + 0.14, 10); bx(stat, d.x1 - 2.2, d.y0 + 0.6, d.x1 - 1.2, d.y0 + 1.4, 0.4, '#cbd5e1', d.h + 0.14);
     board(stat, d.name, 1.5, 0.4, (d.x0 + d.x1) / 2, d.y1 + 0.05, d.h - 0.35, '#7c3aed', '#ffffff'); tag('หอพัก', (d.x0 + d.x1) / 2, (d.y0 + d.y1) / 2, d.h + 1.6, '#7c3aed'); }
@@ -206,6 +230,17 @@ export function buildCampus(kit, opt = {}) {
   { const e = bk2.exit; const cx = (e.x0 + e.x1) / 2; bx(stat, e.x0 - 0.4, e.y + 0.55, e.x0 - 0.05, e.y + 1.0, 0.8, '#e2e8f0', 0); bx(stat, e.x0 - 0.45, e.y + 0.5, e.x0 + 0.0, e.y + 1.05, 0.08, '#dc2626', 0.8);   // exit booth
     boom(e.x0, e.y, 0, e.x1 - e.x0, 1); board(stat, 'ทางออกด้านหลัง', 1.2, 0.3, e.x0 - 1.0, e.y + 0.1, 0.95, '#dc2626', '#ffffff'); tag('ทางออกด้านหลัง (ไม้กั้น)', cx, e.y, 1.5, '#dc2626'); lamp(stat, e.x1 + 0.4, e.y + 0.6); lamp(stat, e.x0 - 0.6, e.y - 0.6); }
   for (const g of L.gates) { bx(stat, g.booth - 0.15, g.y - 0.4, g.booth + 0.25, g.y + 0.0, 0.8, '#e2e8f0', 0); bx(stat, g.booth - 0.2, g.y - 0.45, g.booth + 0.3, g.y + 0.05, 0.08, '#dc2626', 0.8); boom(g.x0, g.y, 1.5, g.x1 - g.x0, 1); board(stat, 'เฉพาะเจ้าหน้าที่', 1.1, 0.26, g.sx + 0.9, g.y + 0.6, 0.9, '#475569', '#ffffff'); }
+
+  /* ================================================================ street details: curbs, zebra crossing, utility poles + wires, bus shelter, benches, bins, rooftop machinery */
+  bx(stat, x0c, fy0 - 0.08, ex0, fy0, 0.09, '#b9bdc4', 0); bx(stat, ex0 - 0.08, y0c, ex0, fy0, 0.09, '#b9bdc4', 0); flat(stat, x0c, fy0 + 0.1, ex0 - 0.2, fy0 + 0.13, '#e5e7eb', 0.05, 0.01); flat(stat, x0c, fy1 - 0.13, ex1 - 0.2, fy1 - 0.1, '#e5e7eb', 0.05, 0.01);
+  for (let k = 0; k < 6; k++) flat(stat, L.entry[0] - 0.55, fy0 + 0.15 + k * 0.27, L.entry[0] + 0.55, fy0 + 0.27 + k * 0.27, '#f1f5f9', 0.052, 0.012);   // zebra crossing at the entrance
+  for (let y = -D + 3; y < YE - 1; y += 6.5) { const px = ex0 - 0.45; C(stat, 0.05, 0.065, 3.4, '#6b5a47', X(px), 0, y, {}, 0, 0, 6); B(stat, 1.1, 0.07, 0.07, '#5a4a3a', X(px), 3.15, y); for (const dx of [-0.45, 0, 0.45]) B(stat, 0.05, 0.1, 0.05, '#d8dee4', X(px + dx), 3.22, y); for (const [h, dx] of [[3.2, -0.45], [3.2, 0], [3.2, 0.45]]) B(stat, 0.012, 0.012, 6.5, '#1f2937', X(px + dx), h + 0.02, y + 3.25); }
+  { // bus shelter on the front pavement
+    const bxx = 4.2; const byy = YE + 0.55; bx(stat, bxx, byy, bxx + 2.2, byy + 0.7, 0.07, '#4b6a7a', 1.15); for (const x of [bxx + 0.05, bxx + 2.1]) for (const y of [byy + 0.05, byy + 0.62]) cyl(stat, 0.035, 1.15, '#aeb7c0', x, y, 0, 6); bx(stat, bxx + 0.1, byy + 0.62, bxx + 2.1, byy + 0.66, 0.9, '#bfe3f2', 0.1, { t: 1 }); bx(stat, bxx + 0.3, byy + 0.3, bxx + 1.8, byy + 0.5, 0.06, '#8b6b45', 0.3); B(stat, 0.5, 0.7, 0.04, '#2563eb', X(bxx + 2.45), 1.0, byy + 0.3); cyl(stat, 0.03, 1.0, '#aeb7c0', bxx + 2.45, byy + 0.3, 0, 6); }
+  for (const [x, y, r] of [[13.2, 10.6, 0], [15.8, 10.6, 0], [9.6, 4.5, 1]]) { B(stat, 0.7, 0.07, 0.22, '#8b6b45', X(x), 0.22, y); B(stat, 0.7, 0.22, 0.04, '#8b6b45', X(x), 0.3, y + (r ? 0.1 : -0.1)); for (const dx of [-0.28, 0.28]) B(stat, 0.05, 0.22, 0.2, '#374151', X(x + dx), 0, y); }   // benches
+  for (const [x, y, c] of [[12.1, YE - 0.6, '#16a34a'], [14.7, YE - 0.6, '#2563eb'], [main.x0 - 0.3, main.y1 + 0.6, '#16a34a'], [er.x1 + 0.4, er.y1 + 0.6, '#dc2626']]) { C(stat, 0.1, 0.09, 0.32, c, X(x), 0, y, {}, 0, 0, 8); B(stat, 0.23, 0.03, 0.23, '#374151', X(x), 0.32, y); }   // bins
+  const roofKit = (x0, y0, x1, y1, h, seed) => { for (let k = 0; k < 3; k++) { const x = x0 + 0.5 + hash(seed, k) * Math.max(0.4, x1 - x0 - 1.4); const y = y0 + 0.4 + hash(seed, k + 9) * Math.max(0.3, y1 - y0 - 1.0); bx(stat, x, y, x + 0.5, y + 0.4, 0.3, '#9aa3ab', h); B(stat, 0.3, 0.02, 0.3, '#2a2f36', X(x + 0.25), h + 0.3, y + 0.2); } cyl(stat, 0.22, 0.5, '#c3c9ce', x1 - 0.7, y0 + 0.7, h, 12); C(stat, 0.01, 0.01, 0.9, '#64748b', X(x0 + 0.4), h, y0 + 0.4, {}, 0, 0, 4); };
+  roofKit(main.x0, main.y0, main.x1, main.y1, main.h + 0.14, 1); roofKit(er.x0, er.y0, er.x1, er.y1, er.h + 0.12, 2); for (const t of L.towers) roofKit(t.x0, t.y0, t.x1, t.y1, t.fl * t.fh + 0.14, 3 + t.fl);
 
   /* ================================================================ life: cars on the roads (the flat view's drive routes), the ambulance's beacon */
   L.drives.forEach((path, i) => {
@@ -241,14 +276,36 @@ export function buildCampus(kit, opt = {}) {
     const birds = []; for (let i = 0; i < 5; i++) { const g = new THREE.Group(); const w1 = B(g, 0.6, 0.03, 0.18, '#ffffff', -0.3, 0, 0); const w2 = B(g, 0.6, 0.03, 0.18, '#ffffff', 0.3, 0, 0); dyn.add(g); birds.push([g, w1, w2, i]); }
     ticks.push((t) => birds.forEach(([g, w1, w2, i]) => { const a = t * (0.22 + i * 0.03) + i * 1.3; g.position.set(Math.cos(a) * (9 + i * 2.2), 7.5 + Math.sin(t + i) * 0.5, -6 + Math.sin(a) * (11 + i * 1.5)); g.rotation.y = -a; w1.rotation.z = Math.sin(t * 9 + i) * 0.5; w2.rotation.z = -w1.rotation.z; })); }
   { // people: patients, relatives, doctors, nurses, staff, workers walking the real paths (to and fro); the deck people walk on the upper floor
-    const P = L.paths; const front = [[1.0, YE + 0.35], [XE - 1.0, YE + 0.35]]; const ROLES = ['admin', 'head', 'officer', 'committee', 'researcher', 'user'];
+    const P = L.paths; const front = [[1.0, YE + 0.75], [XE - 1.0, YE + 0.75]]; const ROLES = ['admin', 'head', 'officer', 'committee', 'researcher', 'user'];
     const routes = [[P.gA, 0.1], [P.gB, 0.1], [P.gC, 0.1], [P.gD, 0.1], [P.deckA, L.corr.z + 0.1], [P.deckB, L.corr.z + 0.1], [P.deckC, L.corr.z + 0.1], [P.deckD, L.corr.z + 0.1], [P.toEr, 0.05], [P.lotE, 0.05], [P.bikeW, 0.05], [P.inA, 0.1], [P.inB, 0.1], [front, 0.05], [P.s1, 0.05], [P.s2, 0.05], [P.s3, 0.05], [P.s5, 0.05],
       [[[main.door[0] - 1.5, main.y1 + 0.7], [main.door[0] + 1.5, main.y1 + 0.7]], 0.05], [[[er.door[0] - 1.5, er.y1 + 0.7], [er.door[0] + 1.5, er.y1 + 0.7]], 0.05], [[[11.0, -22.4 + 5.0], [20, -22.4 + 5.0]], 0.05], [[[2.0, -17.0], [6.5, -17.0]], 0.05], [[[12, -24.0], [21, -24.0]], 0.05]];
-    const walkers = [];
-    routes.forEach(([pts, z], ri) => { if (!pts || pts.length < 2) return; for (let n = 0; n < (ri < 14 ? 2 : 1); n++) {
-      const kind = ['nurse', 'doctor', 'patient', '', 'patient'][(ri + n) % 5]; const role = kind ? '' : ROLES[(ri + n) % ROLES.length]; const pe = buildPerson(kit, role, ri * 11 + n * 5 + 3, kind, true); pe.group.scale.setScalar(0.5); dyn.add(pe.group);
-      const v = pts.map(([x, y]) => new THREE.Vector3(X(x), z, y)); const seg = []; let tot = 0; for (let k = 1; k < v.length; k++) { const l = v[k].distanceTo(v[k - 1]); seg.push(l); tot += l; } walkers.push({ pe, v, seg, tot: Math.max(0.5, tot), off: hash(ri, n) * 20, sp: 0.35 + hash(ri, n + 4) * 0.3 }); } });
-    ticks.push((t) => walkers.forEach((w) => { const L2 = w.tot * 2; let d = (t * w.sp + w.off) % L2; const back = d > w.tot; if (back) d = L2 - d; let k = 0; while (k < w.seg.length - 1 && d > w.seg[k]) { d -= w.seg[k]; k++; } const f = Math.min(1, d / w.seg[k]); const a = w.v[k]; const b = w.v[k + 1]; w.pe.group.position.set(a.x + (b.x - a.x) * f, a.y, a.z + (b.z - a.z) * f); const dx = b.x - a.x; const dz = b.z - a.z; w.pe.group.rotation.y = Math.atan2(back ? -dx : dx, back ? -dz : dz); w.pe.pose(t * 6 + w.off, true); })); }
+    // ---- walking that respects the world: routes are clipped to what is really walkable (never through a wall, pond, fence, tree or sign), people keep to their own side
+    //      of the path (no two bodies in the same spot), walk at a steady pace with their steps matched to the distance covered, turn smoothly, and stop for a moment at the end.
+    const RECT = [{ x0: 4.2, x1: 6.7, y0: YE + 0.5, y1: YE + 1.3 }, main, er, ...L.towers, L.site, bk2.ward, bk2.dorm, bk2.coop, ...bk2.sheds, { x0: L.sign.x0, x1: L.sign.x0 + L.sign.w, y0: L.sign.y - 0.05, y1: L.sign.y + 0.25 }, { x0: bk2.coop.x1, x1: bk2.coop.x1 + 1.7, y0: bk2.coop.y0, y1: bk2.coop.y0 + 1.3 }];
+    const GATE = L.site.gate; const blocked = (x, y) => { for (const r of RECT) { const pad = 0.32; if (x > r.x0 - pad && x < r.x1 + pad && y > r.y0 - pad && y < r.y1 + pad) { if (r === L.site && x > GATE[0] && x < GATE[1] && y > r.y1 - 0.6) continue; return true; } }
+      for (const p of bk2.ponds) { const dx = (x - p.c[0]) / (p.rx + 0.25); const dy = (y - p.c[1]) / (p.ry + 0.25); if (dx * dx + dy * dy < 1) return true; }
+      for (const q of bk2.plots) if (x > q.x0 && x < q.x1 && y > q.y0 && y < q.y1) return true;
+      for (const t of bk2.trees) if ((x - t.x) ** 2 + (y - t.y) ** 2 < 0.09) return true; return false; };
+    const clip = (pts, deck) => {   // densify, keep the longest unblocked run
+      const dense = []; for (let k = 1; k < pts.length; k++) { const [ax, ay] = pts[k - 1]; const [bx2, by] = pts[k]; const n = Math.max(1, Math.ceil(Math.hypot(bx2 - ax, by - ay) / 0.12)); for (let q = 0; q < n; q++) dense.push([ax + ((bx2 - ax) * q) / n, ay + ((by - ay) * q) / n]); } dense.push(pts[pts.length - 1]);
+      if (deck) return dense; let best = []; let cur = []; for (const pt of dense) { if (blocked(pt[0], pt[1])) { if (cur.length > best.length) best = cur; cur = []; } else cur.push(pt); } if (cur.length > best.length) best = cur; return best; };
+    const sx = L.site; const wk = (pts) => [pts, 0.06, true];   // site workers walk inside the fence, round the building frame (never through it)
+    const routes2 = routes.filter((r) => ![P.s1, P.s2, P.s3, P.s5].includes(r[0])).concat([wk([[sx.x0 + 0.55, sx.y0 + 1.0], [sx.x0 + 0.55, sx.y1 - 1.8]]), wk([[sx.x0 + 0.7, sx.y1 - 1.6], [sx.x0 + 3.4, sx.y1 - 1.6]]), wk([[sx.x1 - 0.5, sx.y0 + 1.2], [sx.x1 - 0.5, sx.y1 - 2.2]])]);
+    const walkers = []; let clipped = 0; const skippedIdx = [];
+    routes2.forEach(([pts, z, free], ri) => { if (!pts || pts.length < 2) return; const deck = z > 0.5; const dense = clip(pts, deck || free); if (dense.length < 12) { clipped++; skippedIdx.push(ri); return; }
+      for (let n = 0; n < (ri < 14 ? 2 : free ? 1 : 1); n++) {
+        const kind = ['nurse', 'doctor', 'patient', '', 'patient'][(ri + n) % 5]; const role = kind ? '' : ROLES[(ri + n) % ROLES.length]; const pe = buildPerson(kit, role, ri * 11 + n * 5 + 3, kind, true); pe.group.scale.setScalar(0.5); dyn.add(pe.group);
+        const v = dense.map(([x, y]) => new THREE.Vector3(X(x), deck ? z : 0.06, y)); const cum = [0]; for (let k = 1; k < v.length; k++) cum.push(cum[k - 1] + v[k].distanceTo(v[k - 1]));
+        walkers.push({ pe, v, cum, tot: cum[cum.length - 1], d: hash(ri, n + 20) * cum[cum.length - 1], dir: hash(ri, n + 30) < 0.5 ? 1 : -1, wait: 0, yaw: 0, sp: 0.45 + hash(ri, n + 4) * 0.2, lane: 0.1 + n * 0.14 + (deck ? 0 : 0.02), last: 0 }); } });
+    if (clipped) console.info(`[campus3d] ${clipped} walking route(s) skipped (#${skippedIdx.join(',')}): they ran through obstacles`);
+    const at2 = (w, d, out) => { let lo = 0; let hi = w.cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (w.cum[m] <= d) lo = m; else hi = m; } const a = w.v[lo]; const b = w.v[hi]; const f = (d - w.cum[lo]) / Math.max(1e-6, w.cum[hi] - w.cum[lo]); out.set(a.x + (b.x - a.x) * f, a.y, a.z + (b.z - a.z) * f); return Math.atan2(b.x - a.x, b.z - a.z); };
+    const tmp = new THREE.Vector3();
+    ticks.push((t) => walkers.forEach((w) => { const dt = Math.min(0.1, w.last ? t - w.last : 0.016); w.last = t;
+      if (w.wait > 0) { w.wait -= dt; w.pe.pose(0, false); if (w.wait <= 0) w.dir = -w.dir; }   // standing still at the end of the route (a chat, a look at the phone …)
+      else { const slow = Math.min(1, Math.min(w.d, w.tot - w.d) / 0.5 + 0.35); w.d += w.dir * w.sp * slow * dt; if (w.d <= 0 || w.d >= w.tot) { w.d = Math.min(w.tot, Math.max(0, w.d)); w.wait = 1.2 + hash(Math.round(w.tot * 7), Math.round(w.sp * 99)) * 3.5; } w.pe.pose(w.d * 11, true); }
+      const hd = at2(w, w.d, tmp) + (w.dir < 0 ? Math.PI : 0); const tx = Math.sin(hd); const tz = Math.cos(hd);
+      w.pe.group.position.set(tmp.x + tz * w.lane, tmp.y, tmp.z - tx * w.lane);   // keep to the right-hand side of the way you walk
+      let da = hd - w.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); w.yaw += da * Math.min(1, dt * 7); w.pe.group.rotation.y = w.yaw; })); }
 
   /* ================================================================ game layer: places (menu / picking / pins / outline) + night glow */
   const PL = [
@@ -285,10 +342,15 @@ export function buildCampus(kit, opt = {}) {
   const RN = 1100; const rainGeo = new THREE.BufferGeometry(); const rp = new Float32Array(RN * 6); for (let i = 0; i < RN; i++) { const x = (hash(i, 1) - 0.5) * 70; const z = -14 + (hash(i, 2) - 0.5) * 80; const y = hash(i, 3) * 26; rp.set([x, y, z, x - 0.05, y - 0.7, z], i * 6); }
   rainGeo.setAttribute('position', new THREE.BufferAttribute(rp, 3)); const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#cfe3f5', transparent: true, opacity: 0.55 })); rain.visible = false; rain.frustumCulled = false; root.add(rain);
   ticks.push((t) => { if (!rain.visible) return; const a = rainGeo.attributes.position; for (let i = 0; i < RN; i++) { const y = ((rp[i * 6 + 1] - 0.5 + 26) % 26); const d = y - rp[i * 6 + 1]; rp[i * 6 + 1] = y; rp[i * 6 + 4] += d; } a.needsUpdate = true; });
-  const setRain = (on) => { rain.visible = !!on; };
+  // glass: every window becomes one instanced mesh of reflective glass (sky reflection comes from scene.environment); some have curtains
+  const glass = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0.85, roughness: 0.1, envMapIntensity: 1.3 }), GLASS.length); { const m = new THREE.Matrix4(); const col = new THREE.Color(); GLASS.forEach(([x, y, z, w, h, d], i) => { m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(w, h, d)); glass.setMatrixAt(i, m); const r = hash(Math.round(x * 20), Math.round(z * 20) + Math.round(y * 9)); col.set(r < 0.13 ? '#d9cfb0' : r < 0.3 ? '#3b6a8c' : '#5d8fb2'); col.multiplyScalar(0.8 + hash(i, 5) * 0.4); glass.setColorAt(i, col); }); glass.instanceMatrix.needsUpdate = true; glass.instanceColor.needsUpdate = true; } glass.userData.glass = true; root.add(glass);
+  let wetMats = null;
+  const setRain = (on) => { rain.visible = !!on; if (!wetMats) { wetMats = []; root.traverse((o) => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && (o.material.vertexColors || o.userData.ground)) wetMats.push(o.material); }); } for (const m of wetMats) { m.roughness = on ? 0.3 : (m.vertexColors ? 0.72 : 1); m.metalness = on ? 0.12 : 0.04; m.envMapIntensity = on ? 1.2 : (m.vertexColors ? 0.45 : 0.3); } };   // wet roads shine in the rain
   root.traverse((o) => { if (!o.isMesh) return; const m = o.material; const ok = m && m.isMeshStandardMaterial && !m.transparent && !o.userData.place; o.castShadow = !!ok && !o.userData.ground; o.receiveShadow = !!ok; });
 
   bake(kit, stat); root.traverse((o) => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && !o.material.transparent && !o.userData.place) { o.castShadow = !o.userData.ground; o.receiveShadow = true; } });
+  setRain(false);
+  glass.castShadow = false; glass.receiveShadow = false; glow.castShadow = false; glow.receiveShadow = false;
   const w = x1c - x0c; const d = y1c - y0c;
   return { places: placeObjs, highlight: highlight2, pulse, setRain, setNight, setCounts, group: root, tick: (t) => { for (const f of ticks) f(t); }, size: { w, d, cx: X((x0c + x1c) / 2), cz: (y0c + y1c) / 2 }, dispose: () => { texs.forEach((t) => t.dispose()); glow.geometry.dispose(); glow.material.dispose(); } };
 }
