@@ -214,7 +214,7 @@ export function buildCampus(kit, opt = {}) {
   { const d = bk2.dorm; bx(stat, d.x0, d.y0, d.x1, d.y1, d.h, '#e9d5ff'); bx(stat, d.x0 - 0.08, d.y0 - 0.08, d.x1 + 0.08, d.y1 + 0.08, 0.14, '#7c3aed', d.h); facade(stat, d.x0, d.y0, d.x1, d.y1, 4, 0.62, 0.12, '#93c5fd', 0.8, 0.4);
     for (const x of [d.x0 + 1.0, d.x0 + 2.0]) cyl(stat, 0.28, 0.5, '#94a3b8', x, d.y0 + 0.9, d.h + 0.14, 10); bx(stat, d.x1 - 2.2, d.y0 + 0.6, d.x1 - 1.2, d.y0 + 1.4, 0.4, '#cbd5e1', d.h + 0.14);
     board(stat, d.name, 1.5, 0.4, (d.x0 + d.x1) / 2, d.y1 + 0.05, d.h - 0.35, '#7c3aed', '#ffffff'); tag('หอพัก', (d.x0 + d.x1) / 2, (d.y0 + d.y1) / 2, d.h + 1.6, '#7c3aed'); }
-  { const c = bk2.coop; bx(stat, c.x0, c.y0, c.x1, c.y1, c.h, '#e8eef5'); gable(stat, c.x0 - 0.1, c.y0, c.x1 + 0.1, c.y1, 0.7, '#3a414b', c.h); bx(stat, c.x0 + 0.1, c.y1, c.x1 - 0.1, c.y1 + 0.05, 0.18, '#16a34a', 0.9);   // dairy co-op (moved to the west)
+  { const c = bk2.coop; const ch = c.h * 1.5; bx(stat, c.x0, c.y0, c.x1, c.y1, ch, '#f4f8fc'); gable(stat, c.x0 - 0.1, c.y0, c.x1 + 0.1, c.y1, 0.9, '#2f9e5f', ch); bx(stat, c.x0 + 0.1, c.y1, c.x1 - 0.1, c.y1 + 0.05, 0.18, '#16a34a', 0.9);   // dairy co-op (moved to the west)
     for (let x = c.x0 + 0.5; x < c.x1 - 0.4; x += 1.2) B(stat, 0.55, 0.5, 0.05, '#9ec9e8', X(x), 0.5, c.y1 + 0.03); B(stat, 0.9, 0.9, 0.05, '#7dd3fc', X(c.x0 + 0.5), 0, c.y1 + 0.03);
     for (const x of [c.x1 + 0.45, c.x1 + 1.25]) { cyl(stat, 0.35, 1.9, '#e5e7eb', x, c.y0 + 0.6, 0, 12); cone(stat, 0.38, 0.3, '#9ca3af', x, c.y0 + 0.6, 1.9, 12); }   // silos
     const tk = new THREE.Group(); tk.position.set(X(c.x0 + 2.0), 0, c.y1 + 0.9); tk.rotation.y = Math.PI / 2; stat.add(tk); B(tk, 0.5, 0.18, 1.5, '#475569', 0, 0.1, 0); C(tk, 0.28, 0.28, 1.2, '#e5e7eb', 0, 0.3, -0.1, {}, Math.PI / 2, 0, 12); B(tk, 0.5, 0.4, 0.4, '#16a34a', 0, 0.12, 0.8);   // milk tanker
@@ -231,6 +231,25 @@ export function buildCampus(kit, opt = {}) {
     boom(e.x0, e.y, 0, e.x1 - e.x0, 1); board(stat, 'ทางออกด้านหลัง', 1.2, 0.3, e.x0 - 1.0, e.y + 0.1, 0.95, '#dc2626', '#ffffff'); tag('ทางออกด้านหลัง (ไม้กั้น)', cx, e.y, 1.5, '#dc2626'); lamp(stat, e.x1 + 0.4, e.y + 0.6); lamp(stat, e.x0 - 0.6, e.y - 0.6); }
   for (const g of L.gates) { bx(stat, g.booth - 0.15, g.y - 0.4, g.booth + 0.25, g.y + 0.0, 0.8, '#e2e8f0', 0); bx(stat, g.booth - 0.2, g.y - 0.45, g.booth + 0.3, g.y + 0.05, 0.08, '#dc2626', 0.8); boom(g.x0, g.y, 1.5, g.x1 - g.x0, 1); board(stat, 'เฉพาะเจ้าหน้าที่', 1.1, 0.26, g.sx + 0.9, g.y + 0.6, 0.9, '#475569', '#ffffff'); }
 
+  /* ================================================================ front co-op plot (สหกรณ์การเกษตร) on the open ground at the left, next to the road: old 2-storey house, green-roof shop, market tents */
+  { const fw = (x, y, w, h, z, col, o) => B(stat, w, h, 0.03, col, X(x), z, y, o);   // thin window / door panel facing the road (+z)
+    { const cx = 1.95; const cy = 5.5; const w = 2.0; const d = 1.3; const H = 1.0; const y1 = cy + d / 2;   // old house, brown hipped roof
+      bx(stat, cx - w / 2, cy - d / 2, cx + w / 2, y1, H * 1.5, '#eadfc4'); bx(stat, cx - w / 2 - 0.03, cy - d / 2 - 0.03, cx + w / 2 + 0.03, y1 + 0.03, 0.06, '#c9b48a', H * 0.78);
+      hip(stat, cx - w / 2 - 0.17, cy - d / 2 - 0.17, cx + w / 2 + 0.17, y1 + 0.17, 0.62, '#8c4a2b', H * 1.5);
+      for (let r = 0; r < 2; r++) for (let x = cx - w / 2 + 0.28; x < cx + w / 2 - 0.3; x += 0.46) { if (r === 0 && Math.abs(x + 0.13 - cx) < 0.3) continue; fw(x + 0.13, y1 + 0.02, 0.26, 0.3, r * 0.72 + 0.18, '#9dbbd4', { t: 1 }); }
+      fw(cx, y1 + 0.02, 0.4, 0.62, 0, '#6b4423'); board(stat, 'สหกรณ์การเกษตร', 1.2, 0.26, cx - 0.5, y1 + 0.06, 0.82, '#166534', '#ffffff'); }
+    { const cx = 4.7; const cy = 5.3; const w = 2.4; const d = 0.8; const H = 0.7; const y1 = cy + d / 2;   // white shop, green roof, awning
+      bx(stat, cx - w / 2, cy - d / 2, cx + w / 2, y1, H, '#f2f0ea'); bx(stat, cx - w / 2 - 0.15, cy - d / 2 - 0.2, cx + w / 2 + 0.15, y1 + 0.1, 0.1, '#2f7d6d', H); bx(stat, cx - w / 2 - 0.1, cy - d / 2 - 0.1, cx + w / 2 + 0.1, cy, 0.09, '#276b5d', H + 0.1);
+      for (let x = cx - w / 2 + 0.25; x < cx + w / 2 - 0.5; x += 0.55) fw(x + 0.17, y1 + 0.02, 0.34, 0.3, 0.2, '#9dbbd4', { t: 1 });
+      bx(stat, cx - 1.1, y1, cx, y1 + 0.34, 0.04, '#d9cfb8', 0.5); for (const dx of [-1.1, 0]) cyl(stat, 0.02, 0.5, '#64748b', cx + dx, y1 + 0.32, 0, 6);
+      board(stat, 'ร้านสหกรณ์', 0.8, 0.2, cx + 0.5, y1 + 0.05, 0.4, '#15803d', '#ffffff'); }
+    const tent = (x, y, col, tcol) => { bx(stat, x - 0.31, y - 0.17, x + 0.31, y + 0.17, 0.2, tcol); for (const dx of [-0.42, 0.42]) for (const dy of [-0.42, 0.42]) cyl(stat, 0.02, 0.55, '#64748b', x + dx, y + dy, 0, 6); hip(stat, x - 0.5, y - 0.5, x + 0.5, y + 0.5, 0.2, col, 0.5); for (const dx of [-0.25, 0.25]) bx(stat, x + dx - 0.06, y + 0.56, x + dx + 0.06, y + 0.68, 0.14, '#2563eb'); };
+    [[1.4, 7.35, '#dc2626', '#c2410c'], [2.9, 7.65, '#3b4cc0', '#0f766e'], [4.4, 7.3, '#34a56b', '#c2410c'], [1.2, 10.3, '#f59e0b', '#c2410c'], [2.7, 10.5, '#dc2626', '#0f766e'], [4.2, 10.25, '#3b4cc0', '#c2410c'], [5.7, 10.5, '#34a56b', '#0f766e']].forEach((a) => tent(...a));
+    bx(stat, 6.6, 9.0, 7.4, 9.6, 0.5, '#f4eee0'); bx(stat, 6.45, 9.1, 7.55, 9.9, 0.06, '#dc2626', 0.5); board(stat, 'ไก่ทอด', 0.76, 0.2, 7.0, 9.93, 0.3, '#b91c1c', '#ffffff');
+    for (const dx of [5.45, 6.2]) cyl(stat, 0.03, 0.9, '#64748b', dx, 8.2, 0, 6); board(stat, 'ตลาดนัดสันทราย', 1.1, 0.4, 5.82, 8.24, 0.95, '#f59e0b', '#7f1d1d');
+    [[1.5, 11.95, 0.1, 4], [3.2, 12.0, -0.12, 5]].forEach(([x, y]) => car(stat, x, y, CAR_COLS[Math.floor(hash(x) * 97) % 10], 'x'));
+    for (const x of [4.5, 4.9, 5.3]) { cyl(stat, 0.05, 0.22, '#f97316', x, 8.5, 0.0, 8); }
+    tag('สหกรณ์การเกษตร', 3.3, 5.3, 3.2, '#15803d'); }
   /* ================================================================ street details: curbs, zebra crossing, utility poles + wires, bus shelter, benches, bins, rooftop machinery */
   bx(stat, x0c, fy0 - 0.08, ex0, fy0, 0.09, '#b9bdc4', 0); bx(stat, ex0 - 0.08, y0c, ex0, fy0, 0.09, '#b9bdc4', 0); flat(stat, x0c, fy0 + 0.1, ex0 - 0.2, fy0 + 0.13, '#e5e7eb', 0.05, 0.01); flat(stat, x0c, fy1 - 0.13, ex1 - 0.2, fy1 - 0.1, '#e5e7eb', 0.05, 0.01);
   for (let k = 0; k < 6; k++) flat(stat, L.entry[0] - 0.55, fy0 + 0.15 + k * 0.27, L.entry[0] + 0.55, fy0 + 0.27 + k * 0.27, '#f1f5f9', 0.052, 0.012);   // zebra crossing at the entrance
@@ -316,7 +335,8 @@ export function buildCampus(kit, opt = {}) {
     { id: 'site', name: 'ไซต์ก่อสร้างอาคารใหม่', icon: '🏗️', col: '#d97706', b: [L.site.x0, L.site.y0, L.site.x1, L.site.y1, 4.6] },
     { id: 'ward', name: 'วอร์ดเด็ก (ตึกเก่า)', icon: '🧸', col: '#be185d', b: [bk2.ward.x0, bk2.ward.y0, bk2.ward.x1, bk2.ward.y1, bk2.ward.h + 1.1] },
     { id: 'dorm', name: 'หอพัก', icon: '🛌', col: '#7c3aed', b: [bk2.dorm.x0, bk2.dorm.y0, bk2.dorm.x1, bk2.dorm.y1, bk2.dorm.h + 0.3] },
-    { id: 'coop', name: 'สหกรณ์โคนมแม่โจ้', icon: '🥛', col: '#16a34a', b: [bk2.coop.x0, bk2.coop.y0, bk2.coop.x1 + 1.6, bk2.coop.y1, 1.9] },
+    { id: 'coop', name: 'สหกรณ์โคนมแม่โจ้', icon: '🥛', col: '#16a34a', b: [bk2.coop.x0, bk2.coop.y0, bk2.coop.x1 + 1.6, bk2.coop.y1, 3.1] },
+    { id: 'coopf', name: 'สหกรณ์การเกษตร (หน้าถนน)', icon: '🏪', col: '#15803d', b: [0.8, 4.4, 8.0, 11.0, 2.2] },
     { id: 'exit', name: 'ทางออกด้านหลัง (ไม้กั้น)', icon: '🚧', col: '#ef4444', b: [bk2.exit.x0 - 0.6, bk2.exit.y - 0.7, bk2.exit.x1, bk2.exit.y + 1.1, 1.0] },
   ];
   const outlines = {}; const pins = {}; const badges = {}; const placeObjs = PL.map((p) => {
