@@ -136,36 +136,84 @@ const SKINS = ['#f1c9a5', '#e0ac82', '#c68e64', '#8d5a3b']; const HAIRS = ['#1f2
 export function buildPerson(k, role, seed = 0, kind = '', walkingPerson = false) {
   const { B, C, S, THREE, M } = k; const L = (role && ROLE_LOOK[role]) || (kind && KIND_LOOK[kind]) || {}; const skin = SKINS[(seed >> 1) % 4]; const hair = L.gray ? '#9ca3af' : HAIRS[(seed >> 2) % 5];
   const fem = (seed & 1) === 1; const top = L.top || '#64748b'; const pants = L.pants || '#334155'; const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
-  const pivot = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); body.add(p); return p; };
-  const legL = pivot(-0.1, 0.5); const legR = pivot(0.1, 0.5); const armL = pivot(-0.25, 1.12); const armR = pivot(0.25, 1.12);
-  for (const lg of [legL, legR]) { C(lg, 0.07, 0.06, 0.5, fem && !L.coat ? skin : pants, 0, -0.5, 0, {}, 0, 0, 8); B(lg, 0.12, 0.07, 0.2, '#111827', 0, -0.52, 0.04); }
-  for (const am of [armL, armR]) { C(am, 0.055, 0.05, 0.42, top, 0, -0.42, 0, {}, 0, 0, 8); S(am, 0.055, skin, 0, -0.44, 0); }
-  const torso = C(body, fem ? 0.2 : 0.22, fem ? 0.17 : 0.18, 0.62, top, 0, 0.5, 0, {}, 0, 0, 10); if (L.coat) C(body, 0.23, 0.27, 0.62, top, 0, 0.1, 0, {}, 0, 0, 10);
-  if (fem && (role === 'officer' || role === 'committee' || role === 'head' || kind === 'nurse')) C(body, 0.17, 0.26, 0.28, pants, 0, 0.36, 0, {}, 0, 0, 10);
-  C(body, 0.05, 0.05, 0.1, skin, 0, 1.1, 0, {}, 0, 0, 8); S(body, 0.15, skin, 0, 1.33, 0); S(body, 0.16, hair, 0, 1.38, -0.025);
-  if (fem) C(body, 0.15, 0.15, 0.3, hair, 0, 1.12, -0.07, {}, 0, 0, 8);
-  if (L.helmet) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M('#facc15')); h.position.set(0, 1.4, 0); body.add(h); }
-  if (L.cap) { B(body, 0.3, 0.1, 0.22, '#ffffff', 0, 1.5, 0); B(body, 0.05, 0.12, 0.02, '#dc2626', 0, 1.52, 0.12); }
-  if (L.glasses) { B(body, 0.26, 0.04, 0.02, '#111827', 0, 1.34, 0.145); }
-  if (L.tie) B(body, 0.05, 0.3, 0.02, L.tie, 0, 0.78, 0.2);
-  if (L.badge) { B(body, 0.03, 0.4, 0.02, '#0e7490', 0, 0.7, 0.2); B(body, 0.12, 0.14, 0.02, '#ffffff', 0, 0.62, 0.21); }
-  if (L.vest) B(body, 0.46, 0.4, 0.02, '#e5e7eb', 0, 0.62, 0.2);
+  const sc = (m, x, y, z) => { m.scale.set(x, y, z); return m; };
+  const shade = (c, f) => '#' + new THREE.Color(c).multiplyScalar(f).getHexString();
+  const pivot = (par, x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); par.add(p); return p; };
+  const skirt = fem && !L.coat && (role === 'officer' || role === 'committee' || role === 'head' || kind === 'nurse' || (seed >> 5) % 3 === 0);
+  const hipsW = fem ? 0.1 : 0.095;
+  const legL = pivot(body, -hipsW, 0.52); const legR = pivot(body, hipsW, 0.52); const armL = pivot(body, -0.27, 1.09); const armR = pivot(body, 0.27, 1.09);
+  const kneeL = pivot(legL, 0, -0.26); const kneeR = pivot(legR, 0, -0.26); const elbL = pivot(armL, 0, -0.23); const elbR = pivot(armR, 0, -0.23);
+  const legCol = fem && !L.coat && skirt ? skin : pants;
+  for (const [lg, kn] of [[legL, kneeL], [legR, kneeR]]) {
+    C(lg, 0.078, 0.062, 0.27, legCol, 0, -0.27, 0, {}, 0, 0, 10); S(kn, 0.062, legCol, 0, 0, 0);               // thigh + knee
+    C(kn, 0.06, 0.045, 0.26, legCol, 0, -0.26, 0, {}, 0, 0, 10);                                                    // shin
+    if (!skirt || L.coat) C(kn, 0.052, 0.05, 0.05, shade(pants, 0.8), 0, -0.24, 0, {}, 0, 0, 10);                // trouser hem
+    sc(B(kn, 0.11, 0.07, 0.22, shade('#1f2937', 1), 0, -0.275, 0.045), 1, 1, 1); B(kn, 0.115, 0.022, 0.23, '#f3f4f6', 0, -0.275, 0.045);   // shoe + pale sole
+  }
+  for (const [am, eb] of [[armL, elbL], [armR, elbR]]) {
+    S(am, 0.056, top, 0, 0, 0); C(am, 0.056, 0.048, 0.23, top, 0, -0.23, 0, {}, 0, 0, 10); S(eb, 0.048, top, 0, 0, 0);     // shoulder + sleeve
+    C(eb, 0.044, 0.036, 0.19, L.coat || fem ? top : skin, 0, -0.2, 0, {}, 0, 0, 10); sc(S(eb, 0.05, skin, 0, -0.225, 0.01), 0.9, 1.05, 0.8);   // forearm + hand
+  }
+  // torso: chest + waist, a little flatter front-to-back, with a collar and a belt
+  sc(C(body, fem ? 0.2 : 0.225, fem ? 0.155 : 0.185, 0.36, top, 0, 0.76, 0, {}, 0, 0, 12), 1, 1, 0.68);
+  sc(C(body, fem ? 0.155 : 0.185, fem ? 0.19 : 0.185, 0.27, top, 0, 0.5, 0, {}, 0, 0, 12), 1, 1, 0.7);
+  if (L.coat) sc(C(body, 0.23, 0.29, 0.5, top, 0, 0.12, 0, {}, 0, 0, 12), 1, 1, 0.74);
+  if (skirt && !L.coat) sc(C(body, 0.17, 0.27, 0.3, pants, 0, 0.3, 0, {}, 0, 0, 12), 1, 1, 0.8);
+  else if (!L.coat) sc(C(body, 0.19, 0.192, 0.05, shade(pants, 0.55), 0, 0.5, 0, {}, 0, 0, 12), 1, 1, 0.71);       // belt
+  if (fem) { S(body, 0.075, top, -0.07, 0.95, 0.1); S(body, 0.075, top, 0.07, 0.95, 0.1); }                       // chest shape
+  S(body, 0.07, top, -0.2, 1.08, 0); S(body, 0.07, top, 0.2, 1.08, 0);                                           // rounded shoulders
+  C(body, 0.052, 0.058, 0.1, skin, 0, 1.1, 0, {}, 0, 0, 10);                                                         // neck
+  C(body, 0.1, 0.12, 0.035, role === 'doctor' || kind === 'doctor' ? '#ffffff' : shade(top, 1.12), 0, 1.09, 0, {}, 0, 0, 12);                // collar
+  // head: slightly egg-shaped, game-style proportions
+  const head = sc(S(body, 0.16, skin, 0, 1.33, 0), 0.94, 1.06, 0.98); S(body, 0.05, skin, -0.152, 1.32, 0); S(body, 0.05, skin, 0.152, 1.32, 0);   // head + ears
+  sc(S(body, 0.036, skin, 0, 1.305, 0.152), 0.9, 1.0, 1.1);                                                           // nose
+  for (const sx of [-1, 1]) {
+    sc(S(body, 0.024, '#fafafa', sx * 0.06, 1.345, 0.14), 1.2, 0.9, 0.5); S(body, 0.014, '#1f1410', sx * 0.06, 1.345, 0.152);       // eye white + pupil
+    B(body, 0.07, 0.014, 0.02, hair, sx * 0.06, 1.38, 0.138, undefined, -sx * 0.12);                                                  // brow
+    S(body, 0.02, fem ? '#f0a3a0' : shade(skin, 0.93), sx * 0.09, 1.285, 0.12);                                                      // cheek tint
+  }
+  B(body, 0.06, 0.014, 0.02, fem ? '#c2415a' : '#9b4b3f', 0, 1.262, 0.148);                                           // mouth
+  // hair: cap + fringe, then style by sex / seed
+  const hs = (seed >> 3) % 3; const hr = 0.172;
+  sc(S(body, hr, hair, 0, 1.375, -0.03), 0.97, 0.92, 1.0);
+  if (!L.helmet && !L.cap) {
+    sc(S(body, 0.1, hair, 0, 1.41, 0.075), 1.4, 0.55, 0.9);                                                           // fringe
+    if (fem) {
+      if (hs === 0) { sc(S(body, 0.075, hair, 0, 1.46, -0.12), 1, 1, 1); C(body, 0.04, 0.025, 0.3, hair, 0, 1.1, -0.17, {}, 0.1, 0, 8); }      // ponytail
+      else if (hs === 1) sc(C(body, 0.17, 0.15, 0.36, hair, 0, 1.0, -0.06, {}, 0, 0, 10), 1.05, 1, 0.6);                          // long hair
+      else { S(body, 0.09, hair, 0, 1.5, -0.08); }                                                                 // bun
+    } else if (hs === 2) sc(S(body, 0.05, hair, 0, 1.455, 0.1), 2.2, 0.5, 0.8);                                       // quiff
+  }
+  if (L.helmet) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M('#facc15')); h.position.set(0, 1.39, 0); body.add(h); B(body, 0.4, 0.02, 0.1, '#facc15', 0, 1.41, 0.17); }
+  if (L.cap) { sc(S(body, 0.17, '#ffffff', 0, 1.42, -0.01), 1, 0.55, 1); B(body, 0.26, 0.07, 0.2, '#ffffff', 0, 1.46, 0); B(body, 0.05, 0.08, 0.02, '#dc2626', 0, 1.48, 0.1); }
+  if (L.glasses) { for (const sx of [-1, 1]) { C(body, 0.04, 0.04, 0.01, '#111827', sx * 0.06, 1.325, 0.15, {}, Math.PI / 2, 0, 12); } B(body, 0.06, 0.012, 0.012, '#111827', 0, 1.345, 0.15); }
+  if (L.tie) B(body, 0.05, 0.3, 0.02, L.tie, 0, 0.78, 0.155);
+  if (L.badge) { B(body, 0.03, 0.4, 0.02, '#0e7490', 0, 0.7, 0.16); B(body, 0.12, 0.14, 0.02, '#ffffff', 0.09, 0.78, 0.155); }
+  if (L.vest) B(body, 0.46, 0.4, 0.02, '#e5e7eb', 0, 0.62, 0.16);
   if (L.bag) B(body, 0.28, 0.4, 0.14, L.bag, 0, 0.75, -0.2);
-  const hold = (m) => { m.position.set(0.0, -0.42, 0.14); armR.add(m); armR.userData.holds = true; };
+  const hold = (m) => { m.position.set(0.0, -0.22, 0.04); elbR.add(m); elbR.userData.holds = true; };
   if (L.item === 'clip') { const c = new THREE.Group(); B(c, 0.2, 0.28, 0.02, '#f8fafc', 0, -0.14, 0); B(c, 0.08, 0.04, 0.03, '#475569', 0, 0.0, 0); hold(c); }
   else if (L.item === 'papers') { const c = new THREE.Group(); B(c, 0.22, 0.28, 0.03, '#ffffff', 0, -0.14, 0); hold(c); }
   else if (L.item === 'vial') { const c = new THREE.Group(); C(c, 0.025, 0.025, 0.2, '#f9a8d4', 0, -0.1, 0, {}, 0, 0, 8); hold(c); }
   else if (L.item === 'phone') { const c = new THREE.Group(); B(c, 0.08, 0.14, 0.015, '#111827', 0, -0.07, 0); hold(c); }
-  const holds = !!armR.userData.holds;
-  if (walkingPerson) { bake(k, body, [legL, legR, armL, armR]); [legL, legR, armL, armR].forEach((p) => bake(k, p)); }
-  else { armR.rotation.x = holds ? -1.05 : 0; bake(k, g); }   // standing: posed once, then merged into a single mesh
+  const holds = !!elbR.userData.holds;
+  const joints = [legL, legR, armL, armR, kneeL, kneeR, elbL, elbR];
+  const stand = () => { legL.rotation.x = legR.rotation.x = armL.rotation.x = armR.rotation.x = kneeL.rotation.x = kneeR.rotation.x = elbL.rotation.x = elbR.rotation.x = 0; armL.rotation.z = 0.06; armR.rotation.z = -0.06; if (holds) { armR.rotation.x = -0.5; elbR.rotation.x = -1.0; } };
+  stand();
+  if (walkingPerson) { bake(k, body, joints); const kids = new Map([[legL, [kneeL]], [legR, [kneeR]], [armL, [elbL]], [armR, [elbR]]]); [legL, legR, armL, armR].forEach((p) => bake(k, p, kids.get(p))); [kneeL, kneeR, elbL, elbR].forEach((p) => bake(k, p)); }
+  else bake(k, g);   // standing: posed once, then merged into a single mesh
   return {
     group: g, holds,
-    /** phase: radians; walking: swing arms and legs; otherwise stand (the holding arm is raised) */
+    /** phase: radians; walking: opposite arm / leg swing with bending knees and elbows, a little hip sway and body bob; otherwise stand (the holding arm is raised) */
     pose(phase, walking) {
       if (!walkingPerson) return;
-      const s = walking ? Math.sin(phase) : 0; legL.rotation.x = s * 0.7; legR.rotation.x = -s * 0.7; armL.rotation.x = -s * 0.6; armR.rotation.x = holds && !walking ? -1.05 : s * 0.6;
-      body.position.y = walking ? Math.abs(Math.sin(phase)) * 0.04 : 0; if (!walking) body.rotation.z = Math.sin(phase * 0.2) * 0.02;
+      if (!walking) { stand(); body.position.y = 0; body.rotation.z = Math.sin(phase * 0.2) * 0.015; body.rotation.y = Math.sin(phase * 0.13) * 0.05; return; }
+      const s = Math.sin(phase); const c = Math.cos(phase);
+      legL.rotation.x = s * 0.62; legR.rotation.x = -s * 0.62;
+      kneeL.rotation.x = Math.max(0, -c * s > -2 ? Math.sin(phase + 1.2) : 0) * 0.75 * (s > -0.2 ? 0.9 : 0.2); kneeR.rotation.x = Math.max(0, Math.sin(phase + 1.2 + Math.PI)) * 0.75 * (-s > -0.2 ? 0.9 : 0.2);
+      armL.rotation.x = -s * 0.5; armR.rotation.x = holds ? -0.5 : s * 0.5; armL.rotation.z = 0.06; armR.rotation.z = -0.06;
+      elbL.rotation.x = -0.25 - Math.max(0, s) * 0.5; elbR.rotation.x = holds ? -1.0 : -0.25 - Math.max(0, -s) * 0.5;
+      body.position.y = Math.abs(Math.sin(phase)) * 0.035; body.rotation.z = s * 0.025; body.rotation.y = s * 0.07; body.rotation.x = 0.04;
     },
   };
 }
