@@ -155,11 +155,16 @@ export function buildCampus(kit, opt = {}) {
   { const s = L.site; const sx0 = s.x0; const sx1 = s.x1; const sy0 = s.y0; const sy1 = s.y1;
     flat(stat, sx0, sy0, sx1, sy1, '#cbbd9d', 0.03, 0.03); flat(stat, s.gate[0], sy1 - 0.1, s.gate[1], sy1 + 0.8, '#9ca3af', 0.035, 0.03);
     // hoarding: white corrugated panels, a south gate with an arch, blue + yellow boards
-    const fh = 0.5; const fen = (a, b, c, d) => bx(stat, a, b, c, d, fh, '#f1f5f9', 0);
-    fen(sx0, sy0, sx1, sy0 + 0.05); fen(sx0, sy0, sx0 + 0.05, sy1); fen(sx1 - 0.05, sy0, sx1, sy1); fen(sx0, sy1 - 0.05, s.gate[0], sy1); fen(s.gate[1], sy1 - 0.05, sx1, sy1);
-    bx(stat, sx0, sy0, sx1, sy0 + 0.05, 0.07, '#f59e0b', fh); bx(stat, s.gate[0] - 0.05, sy1 - 0.1, s.gate[0] + 0.05, sy1 + 0.0, 0.9, '#475569'); bx(stat, s.gate[1] - 0.05, sy1 - 0.1, s.gate[1] + 0.05, sy1 + 0.0, 0.9, '#475569'); bx(stat, s.gate[0], sy1 - 0.1, s.gate[1], sy1, 0.12, '#f59e0b', 0.85);
-    board(stat, 'ก่อสร้างอาคารใหม่', 1.3, 0.34, (s.gate[0] + s.gate[1]) / 2, sy1 + 0.0, 1.05, '#f59e0b', '#1f2937');
-    board(stat, 'ป้ายโครงการ', 1.0, 0.5, sx0 + 1.0, sy1 + 0.02, 0.5, '#2563eb', '#ffffff'); board(stat, 'SAFETY FIRST', 0.9, 0.3, sx1 - 0.9, sy1 + 0.02, 0.4, '#facc15', '#1f2937');
+    const fh = 1.5; const fen = (a, b, c, d) => { bx(stat, a, b, c, d, fh, '#e9eef4', 0); bx(stat, a - 0.015, b - 0.015, c + 0.015, d + 0.015, 0.5, '#2563eb', 0); bx(stat, a - 0.02, b - 0.02, c + 0.02, d + 0.02, 0.1, '#facc15', fh - 0.1); };   // tall white corrugated site hoarding with a blue skirt and a yellow cap
+    const post = (x, y) => bx(stat, x - 0.05, y - 0.05, x + 0.05, y + 0.05, fh + 0.12, '#64748b', 0);
+    for (let x = sx0; x <= sx1 + 0.01; x += 0.9) { post(x, sy0); if (x < s.gate[0] - 0.2 || x > s.gate[1] + 0.2) post(x, sy1); }
+    for (let y = sy0; y <= sy1 + 0.01; y += 0.9) { post(sx0, y); post(sx1, y); }
+    for (const [hx, hy] of [[sx0, sy0], [sx1, sy0], [sx0, sy1], [sx1, sy1]]) { const lm = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({ color: '#fb923c' })); lm.position.set(X(hx), fh + 0.25, hy); dyn.add(lm); ticks.push((t) => { lm.material.color.set(Math.floor(t * 2) % 2 ? '#fb923c' : '#7c2d12'); }); }   // blinking amber warning lamps on the corners
+    fen(sx0, sy0, sx1, sy0 + 0.06); fen(sx0, sy0, sx0 + 0.06, sy1); fen(sx1 - 0.06, sy0, sx1, sy1); fen(sx0, sy1 - 0.05, s.gate[0], sy1); fen(s.gate[1], sy1 - 0.05, sx1, sy1);
+    bx(stat, s.gate[0] - 0.07, sy1 - 0.12, s.gate[0] + 0.07, sy1 + 0.02, fh + 0.1, '#475569'); bx(stat, s.gate[1] - 0.07, sy1 - 0.12, s.gate[1] + 0.07, sy1 + 0.02, fh + 0.1, '#475569'); bx(stat, s.gate[0], sy1 - 0.12, s.gate[1], sy1, 0.14, '#f59e0b', fh + 0.1);
+    B(stat, 0.62, 1.3, 0.04, '#e9eef4', X(s.gate[0] + 0.38), 0, sy1 - 0.2, undefined, 0.5); B(stat, 0.62, 1.3, 0.04, '#e9eef4', X(s.gate[1] - 0.38), 0, sy1 - 0.2, undefined, -0.5);   // the two gate leaves, swung open
+    board(stat, 'ก่อสร้างอาคารใหม่', 1.3, 0.34, (s.gate[0] + s.gate[1]) / 2, sy1 + 0.02, 1.84, '#f59e0b', '#1f2937');
+    board(stat, 'ป้ายโครงการ', 1.0, 0.5, sx0 + 0.95, sy1 + 0.03, 0.95, '#2563eb', '#ffffff'); board(stat, 'SAFETY FIRST', 1.0, 0.36, sx1 - 0.95, sy1 + 0.03, 0.9, '#facc15', '#1f2937'); board(stat, 'เขตก่อสร้าง ห้ามเข้า', 1.2, 0.3, sx0 - 0.03, (sy0 + sy1) / 2, 0.95, '#dc2626', '#ffffff', Math.PI / 2 * -1);
     // the building frame (X 1.85–5.05, Y 0.5–5.5 in site coordinates; 5 floors, columns 4 × 6, slabs, stair/lift core, brick infill, green net, hoist)
     const bx0 = 1.85 + s.dx; const bx1 = 5.05 + s.dx; const by0 = 0.5 + s.dy - 4.0; const by1 = 5.5 + s.dy - 4.0; const fl = 5; const sfh = 0.78;
     for (let f = 0; f <= fl; f++) { const full = f <= 4 ? 1 : 0; bx(stat, bx0, by0, bx1 - (full ? 0 : 1.2), by1 - (full ? 0 : 1.6), 0.08, '#b6bcc6', f * sfh); }
@@ -261,11 +266,26 @@ export function buildCampus(kit, opt = {}) {
   const roofKit = (x0, y0, x1, y1, h, seed) => { for (let k = 0; k < 3; k++) { const x = x0 + 0.5 + hash(seed, k) * Math.max(0.4, x1 - x0 - 1.4); const y = y0 + 0.4 + hash(seed, k + 9) * Math.max(0.3, y1 - y0 - 1.0); bx(stat, x, y, x + 0.5, y + 0.4, 0.3, '#9aa3ab', h); B(stat, 0.3, 0.02, 0.3, '#2a2f36', X(x + 0.25), h + 0.3, y + 0.2); } cyl(stat, 0.22, 0.5, '#c3c9ce', x1 - 0.7, y0 + 0.7, h, 12); C(stat, 0.01, 0.01, 0.9, '#64748b', X(x0 + 0.4), h, y0 + 0.4, {}, 0, 0, 4); };
   roofKit(main.x0, main.y0, main.x1, main.y1, main.h + 0.14, 1); roofKit(er.x0, er.y0, er.x1, er.y1, er.h + 0.12, 2); for (const t of L.towers) roofKit(t.x0, t.y0, t.x1, t.y1, t.fl * t.fh + 0.14, 3 + t.fl);
 
+  /* ================================================================ traffic lights at the junction in front of the hospital (entrance drive x front road) */
+  const SIG = { A: 'g', B: 'r' };   // A = cars coming in from the public road (entrance), B = cars on the front road
+  { const gx = L.entry[0]; const sigState = (t) => { const c = t % 16; return c < 6.5 ? ['g', 'r'] : c < 8 ? ['y', 'r'] : c < 14.5 ? ['r', 'g'] : ['r', 'y']; };
+    const heads = [];
+    const makeHead = (x, y, ry, ph, tall = 2.5) => {
+      C(stat, 0.035, 0.045, tall, '#4b5563', X(x), 0, y, {}, 0, 0, 8); B(stat, 0.1, 0.1, 0.1, '#4b5563', X(x), tall - 0.05, y); const hd = new THREE.Group(); hd.position.set(X(x), tall - 0.55, y); hd.rotation.y = ry; stat.add(hd);
+      B(hd, 0.2, 0.55, 0.14, '#1f2937', 0, 0, 0); B(hd, 0.26, 0.04, 0.2, '#111827', 0, 0.55, -0.02); const lamps = [['#ef4444', 0.4], ['#facc15', 0.2], ['#22c55e', 0]].map(([col, yy]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshBasicMaterial({ color: col })); m.position.set(0, yy + 0.08, 0.075); hd.add(m); return m; });
+      const hg = new THREE.Group(); hg.position.copy(hd.position); hg.rotation.y = ry; dyn.add(hg); lamps.forEach((m, i) => { hd.remove(m); m.position.set(0, 0.16 - i * 0.16, 0.075); hg.add(m); }); heads.push({ lamps, ph, base: ['#ef4444', '#facc15', '#22c55e'] });
+    };
+    makeHead(gx + 1.05, 12.3, 0, 0); makeHead(gx - 1.05, 10.95, Math.PI, 0); makeHead(gx - 1.15, 12.3, Math.PI / 2, 1); makeHead(gx + 1.15, 10.95, -Math.PI / 2, 1);
+    // stop lines + crosswalk across the entrance mouth
+    flat(stat, gx - 1.0, 12.22, gx + 0.02, 12.3, '#f8fafc', 0.052, 0.012);
+    const dim = (c) => new THREE.Color(c).multiplyScalar(0.18);
+    ticks.push((t) => { const st = sigState(t); SIG.A = st[0]; SIG.B = st[1]; heads.forEach((h) => { const s0 = st[h.ph]; h.lamps.forEach((m, i) => { const on = (i === 0 && s0 === 'r') || (i === 1 && s0 === 'y') || (i === 2 && s0 === 'g'); m.material.color.set(h.base[i]); if (!on) m.material.color.copy(dim(h.base[i])); m.scale.setScalar(on ? 1.15 : 1); }); }); });
+  }
   /* ================================================================ life: cars on the roads (the flat view's drive routes), the ambulance's beacon */
   L.drives.forEach((path, i) => {
     const pts = path.map(([x, y]) => new THREE.Vector3(X(x), 0, y)); const seg = []; let total = 0; for (let k = 1; k < pts.length; k++) { const l = pts[k].distanceTo(pts[k - 1]); seg.push(l); total += l; }
     const c = car(dyn, 0, 0, CAR_COLS[(i * 3 + 1) % CAR_COLS.length]); const sp0 = 1.1 + (i % 3) * 0.25; const off = (i * 7.3) % total;
-    ticks.push((t) => { let d = (t * sp0 + off) % total; let k = 0; while (k < seg.length - 1 && d > seg[k]) { d -= seg[k]; k++; } const f = Math.min(1, d / seg[k]); const a = pts[k]; const b = pts[k + 1]; c.position.set(a.x + (b.x - a.x) * f, 0, a.z + (b.z - a.z) * f); c.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); });
+    let dd = off; let lastT = 0; ticks.push((t) => { const dt = Math.min(0.1, Math.max(0, t - lastT)); lastT = t; const onEntrance = dd < seg[0]; if (!(onEntrance && dd > seg[0] - 1.1 && dd < seg[0] - 0.5 && SIG.A !== 'g')) dd = (dd + sp0 * dt) % total; let d = dd; let k = 0; while (k < seg.length - 1 && d > seg[k]) { d -= seg[k]; k++; } const f = Math.min(1, d / seg[k]); const a = pts[k]; const b = pts[k + 1]; c.position.set(a.x + (b.x - a.x) * f, 0, a.z + (b.z - a.z) * f); c.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); });
   });
   { const lot = L.lots[0]; if (lot.ems) { const x = lot.x0 + 0.38 + lot.emsAt * 0.72; const amb = new THREE.Group(); amb.position.set(X(lot.x0 + 3.2), 0, lot.rows[0] + 0.55); dyn.add(amb); B(amb, 0.5, 0.3, 1.1, '#f8fafc', 0, 0.06, 0); B(amb, 0.52, 0.06, 0.4, '#dc2626', 0, 0.18, 0.1); const r = B(amb, 0.2, 0.06, 0.1, '#ef4444', -0.1, 0.36, -0.2, { e: 0.1 }); const bl = B(amb, 0.2, 0.06, 0.1, '#3b82f6', 0.1, 0.36, -0.2, { e: 0.1 }); r.material = r.material.clone(); bl.material = bl.material.clone();
       ticks.push((t) => { const on = Math.floor(t * 4) % 2 === 0; r.material.emissiveIntensity = on ? 1.4 : 0.1; bl.material.emissiveIntensity = on ? 0.1 : 1.4; }); void x; } }
@@ -301,19 +321,19 @@ export function buildCampus(kit, opt = {}) {
     // ---- walking that respects the world: routes are clipped to what is really walkable (never through a wall, pond, fence, tree or sign), people keep to their own side
     //      of the path (no two bodies in the same spot), walk at a steady pace with their steps matched to the distance covered, turn smoothly, and stop for a moment at the end.
     const RECT = [{ x0: 4.2, x1: 6.7, y0: YE + 0.5, y1: YE + 1.3 }, main, er, ...L.towers, L.site, bk2.ward, bk2.dorm, bk2.coop, ...bk2.sheds, { x0: L.sign.x0, x1: L.sign.x0 + L.sign.w, y0: L.sign.y - 0.05, y1: L.sign.y + 0.25 }, { x0: bk2.coop.x1, x1: bk2.coop.x1 + 1.7, y0: bk2.coop.y0, y1: bk2.coop.y0 + 1.3 }];
-    const GATE = L.site.gate; const blocked = (x, y) => { for (const r of RECT) { const pad = 0.32; if (x > r.x0 - pad && x < r.x1 + pad && y > r.y0 - pad && y < r.y1 + pad) { if (r === L.site && x > GATE[0] && x < GATE[1] && y > r.y1 - 0.6) continue; return true; } }
+    const GATE = L.site.gate; const blocked = (x, y) => { for (const r of RECT) { const pad = 0.32; if (x > r.x0 - pad && x < r.x1 + pad && y > r.y0 - pad && y < r.y1 + pad) { return true; } }
       for (const p of bk2.ponds) { const dx = (x - p.c[0]) / (p.rx + 0.25); const dy = (y - p.c[1]) / (p.ry + 0.25); if (dx * dx + dy * dy < 1) return true; }
       for (const q of bk2.plots) if (x > q.x0 && x < q.x1 && y > q.y0 && y < q.y1) return true;
       for (const t of bk2.trees) if ((x - t.x) ** 2 + (y - t.y) ** 2 < 0.09) return true; return false; };
     const clip = (pts, deck) => {   // densify, keep the longest unblocked run
       const dense = []; for (let k = 1; k < pts.length; k++) { const [ax, ay] = pts[k - 1]; const [bx2, by] = pts[k]; const n = Math.max(1, Math.ceil(Math.hypot(bx2 - ax, by - ay) / 0.12)); for (let q = 0; q < n; q++) dense.push([ax + ((bx2 - ax) * q) / n, ay + ((by - ay) * q) / n]); } dense.push(pts[pts.length - 1]);
       if (deck) return dense; let best = []; let cur = []; for (const pt of dense) { if (blocked(pt[0], pt[1])) { if (cur.length > best.length) best = cur; cur = []; } else cur.push(pt); } if (cur.length > best.length) best = cur; return best; };
-    const sx = L.site; const wk = (pts) => [pts, 0.06, true];   // site workers walk inside the fence, round the building frame (never through it)
-    const routes2 = routes.filter((r) => ![P.s1, P.s2, P.s3, P.s5].includes(r[0])).concat([wk([[sx.x0 + 0.55, sx.y0 + 1.0], [sx.x0 + 0.55, sx.y1 - 1.8]]), wk([[sx.x0 + 0.7, sx.y1 - 1.6], [sx.x0 + 3.4, sx.y1 - 1.6]]), wk([[sx.x1 - 0.5, sx.y0 + 1.2], [sx.x1 - 0.5, sx.y1 - 2.2]])]);
+    const sx = L.site; const wk = (pts) => [pts, 0.06, true, true];   // site workers walk inside the fence, round the building frame (never through it)
+    const routes2 = routes.filter((r) => ![P.s1, P.s2, P.s3, P.s5].includes(r[0])).concat([wk([[sx.x0 + 0.55, sx.y0 + 1.0], [sx.x0 + 0.55, sx.y1 - 1.8]]), wk([[sx.x0 + 0.7, sx.y1 - 1.6], [sx.x0 + 3.4, sx.y1 - 1.6]]), wk([[sx.x1 - 0.5, sx.y0 + 1.2], [sx.x1 - 0.5, sx.y1 - 2.2]]), wk([[sx.x0 + 1.8, sx.y0 + 0.55], [sx.x1 - 1.3, sx.y0 + 0.55]]), wk([[sx.gate[1] + 0.2, sx.y1 - 0.8], [sx.x1 - 1.7, sx.y1 - 1.7]]), wk([[sx.x0 + 0.6, sx.y1 - 0.5], [sx.gate[0] - 0.2, sx.y1 - 0.5]])]);
     const walkers = []; let clipped = 0; const skippedIdx = [];
-    routes2.forEach(([pts, z, free], ri) => { if (!pts || pts.length < 2) return; const deck = z > 0.5; const dense = clip(pts, deck || free); if (dense.length < 12) { clipped++; skippedIdx.push(ri); return; }
-      for (let n = 0; n < (ri < 14 ? 2 : free ? 1 : 1); n++) {
-        const kind = ['nurse', 'doctor', 'patient', '', 'patient'][(ri + n) % 5]; const role = kind ? '' : ROLES[(ri + n) % ROLES.length]; const pe = buildPerson(kit, role, ri * 11 + n * 5 + 3, kind, true); pe.group.scale.setScalar(0.5); dyn.add(pe.group);
+    routes2.forEach(([pts, z, free, wkr], ri) => { if (!pts || pts.length < 2) return; const deck = z > 0.5; const dense = clip(pts, deck || free); if (dense.length < 12) { clipped++; skippedIdx.push(ri); return; }
+      for (let n = 0; n < (wkr ? 2 : ri < 14 ? 2 : 1); n++) {
+        const kind = wkr ? '' : ['nurse', 'doctor', 'patient', '', 'patient'][(ri + n) % 5]; const role = wkr ? 'worker' : kind ? '' : ROLES[(ri + n) % ROLES.length]; const pe = buildPerson(kit, role, ri * 11 + n * 5 + 3, kind, true); pe.group.scale.setScalar(0.5); dyn.add(pe.group);
         const v = dense.map(([x, y]) => new THREE.Vector3(X(x), deck ? z : 0.06, y)); const cum = [0]; for (let k = 1; k < v.length; k++) cum.push(cum[k - 1] + v[k].distanceTo(v[k - 1]));
         walkers.push({ pe, v, cum, tot: cum[cum.length - 1], d: hash(ri, n + 20) * cum[cum.length - 1], dir: hash(ri, n + 30) < 0.5 ? 1 : -1, wait: 0, yaw: 0, sp: 0.45 + hash(ri, n + 4) * 0.2, lane: 0.1 + n * 0.14 + (deck ? 0 : 0.02), last: 0 }); } });
     if (clipped) console.info(`[campus3d] ${clipped} walking route(s) skipped (#${skippedIdx.join(',')}): they ran through obstacles`);
