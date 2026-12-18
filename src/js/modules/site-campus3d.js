@@ -266,8 +266,8 @@ export function buildCampus(kit, opt = {}) {
   const roofKit = (x0, y0, x1, y1, h, seed) => { for (let k = 0; k < 3; k++) { const x = x0 + 0.5 + hash(seed, k) * Math.max(0.4, x1 - x0 - 1.4); const y = y0 + 0.4 + hash(seed, k + 9) * Math.max(0.3, y1 - y0 - 1.0); bx(stat, x, y, x + 0.5, y + 0.4, 0.3, '#9aa3ab', h); B(stat, 0.3, 0.02, 0.3, '#2a2f36', X(x + 0.25), h + 0.3, y + 0.2); } cyl(stat, 0.22, 0.5, '#c3c9ce', x1 - 0.7, y0 + 0.7, h, 12); C(stat, 0.01, 0.01, 0.9, '#64748b', X(x0 + 0.4), h, y0 + 0.4, {}, 0, 0, 4); };
   roofKit(main.x0, main.y0, main.x1, main.y1, main.h + 0.14, 1); roofKit(er.x0, er.y0, er.x1, er.y1, er.h + 0.12, 2); for (const t of L.towers) roofKit(t.x0, t.y0, t.x1, t.y1, t.fl * t.fh + 0.14, 3 + t.fl);
 
-  /* ================================================================ traffic lights at the junction in front of the hospital (entrance drive x front road) */
-  const SIG = { A: 'g', B: 'r' };   // A = cars coming in from the public road (entrance), B = cars on the front road
+  /* ================================================================ traffic lights at the public crossroads at the front-right corner (front road x east road), with the cars that obey them */
+  const SIG = { A: 'g', B: 'r' };   // A = the front road (east-west), B = the east road (north-south)
   { const gx = L.entry[0]; const sigState = (t) => { const c = t % 16; return c < 6.5 ? ['g', 'r'] : c < 8 ? ['y', 'r'] : c < 14.5 ? ['r', 'g'] : ['r', 'y']; };
     const heads = [];
     const makeHead = (x, y, ry, ph, tall = 2.5) => {
@@ -275,9 +275,20 @@ export function buildCampus(kit, opt = {}) {
       B(hd, 0.2, 0.55, 0.14, '#1f2937', 0, 0, 0); B(hd, 0.26, 0.04, 0.2, '#111827', 0, 0.55, -0.02); const lamps = [['#ef4444', 0.4], ['#facc15', 0.2], ['#22c55e', 0]].map(([col, yy]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshBasicMaterial({ color: col })); m.position.set(0, yy + 0.08, 0.075); hd.add(m); return m; });
       const hg = new THREE.Group(); hg.position.copy(hd.position); hg.rotation.y = ry; dyn.add(hg); lamps.forEach((m, i) => { hd.remove(m); m.position.set(0, 0.16 - i * 0.16, 0.075); hg.add(m); }); heads.push({ lamps, ph, base: ['#ef4444', '#facc15', '#22c55e'] });
     };
-    makeHead(gx + 1.05, 12.3, 0, 0); makeHead(gx - 1.05, 10.95, Math.PI, 0); makeHead(gx - 1.15, 12.3, Math.PI / 2, 1); makeHead(gx + 1.15, 10.95, -Math.PI / 2, 1);
-    // stop lines + crosswalk across the entrance mouth
-    flat(stat, gx - 1.0, 12.22, gx + 0.02, 12.3, '#f8fafc', 0.052, 0.012);
+    const cy = (fy0 + fy1) / 2; const cxr = (ex0 + ex1) / 2; const lw = 0.55;
+    makeHead(ex0 - 0.6, fy1 + 0.35, -Math.PI / 2, 0, 2.3); makeHead(ex1 + 0.6, fy0 - 0.35, Math.PI / 2, 0, 2.3);   // front road: eastbound / westbound
+    makeHead(ex1 + 0.35, fy0 - 0.6, Math.PI, 1, 2.3); makeHead(ex0 - 0.35, fy1 + 0.6, 0, 1, 2.3);                    // east road: southbound / northbound
+    for (const [a1, b1, a2, b2] of [[ex0 - 0.45, cy + 0.05, ex0 - 0.35, fy1 - 0.05], [ex1 + 0.35, fy0 + 0.05, ex1 + 0.45, cy - 0.05], [cxr + 0.05, fy0 - 0.45, ex1 - 0.05, fy0 - 0.35], [ex0 + 0.05, fy1 + 0.35, cxr - 0.05, fy1 + 0.45]]) flat(stat, a1, b1, a2, b2, '#f8fafc', 0.056, 0.012);   // stop lines
+    // crossroads cars: one lane each way, they stop at the line on red and queue up behind each other
+    const lanes = [   // [from, to (three coords), group, stop distance, count, speed]
+      [[X(x0c), cy + lw], [X(x1c), cy + lw], 'A', X(ex0) - X(x0c) - 0.5], [[X(x1c), cy - lw], [X(x0c), cy - lw], 'A', X(x1c) - X(ex1) - 0.5],
+      [[X(cxr) - lw, y0c], [X(cxr) - lw, y1c], 'B', fy0 - y0c - 0.5], [[X(cxr) + lw, y1c], [X(cxr) + lw, y0c], 'B', y1c - fy1 - 0.5]];
+    lanes.forEach(([f, t2, grp, stopAt], li) => { const len = Math.hypot(t2[0] - f[0], t2[1] - f[1]); const ux = (t2[0] - f[0]) / len; const uz = (t2[1] - f[1]) / len; const n = li < 2 ? 5 : 6; const cars = [];
+      for (let i = 0; i < n; i++) { const c = car(dyn, 0, 0, CAR_COLS[(li * 4 + i * 3) % CAR_COLS.length]); cars.push({ c, d: ((i + 0.3 * li) / n) * len, sp: 1.5 }); }
+      let lastT = 0; ticks.push((t) => { const dt = Math.min(0.1, Math.max(0, t - lastT)); lastT = t;
+        for (const k of cars) { let gap = 1e9; for (const o of cars) { if (o === k) continue; const g2 = (o.d - k.d + len) % len; if (g2 < gap) gap = g2; }
+          const atLine = k.d > stopAt - 1.2 && k.d < stopAt - 0.05; if (!(atLine && SIG[grp] !== 'g') && gap > 0.95) k.d = (k.d + k.sp * dt) % len; else if (!(atLine && SIG[grp] !== 'g') && gap <= 0.95 && gap < 0.6) k.d = k.d;
+          k.c.position.set(f[0] + ux * k.d, 0, f[1] + uz * k.d); k.c.rotation.y = Math.atan2(ux, uz); } }); });
     const dim = (c) => new THREE.Color(c).multiplyScalar(0.18);
     ticks.push((t) => { const st = sigState(t); SIG.A = st[0]; SIG.B = st[1]; heads.forEach((h) => { const s0 = st[h.ph]; h.lamps.forEach((m, i) => { const on = (i === 0 && s0 === 'r') || (i === 1 && s0 === 'y') || (i === 2 && s0 === 'g'); m.material.color.set(h.base[i]); if (!on) m.material.color.copy(dim(h.base[i])); m.scale.setScalar(on ? 1.15 : 1); }); }); });
   }
@@ -285,7 +296,7 @@ export function buildCampus(kit, opt = {}) {
   L.drives.forEach((path, i) => {
     const pts = path.map(([x, y]) => new THREE.Vector3(X(x), 0, y)); const seg = []; let total = 0; for (let k = 1; k < pts.length; k++) { const l = pts[k].distanceTo(pts[k - 1]); seg.push(l); total += l; }
     const c = car(dyn, 0, 0, CAR_COLS[(i * 3 + 1) % CAR_COLS.length]); const sp0 = 1.1 + (i % 3) * 0.25; const off = (i * 7.3) % total;
-    let dd = off; let lastT = 0; ticks.push((t) => { const dt = Math.min(0.1, Math.max(0, t - lastT)); lastT = t; const onEntrance = dd < seg[0]; if (!(onEntrance && dd > seg[0] - 1.1 && dd < seg[0] - 0.5 && SIG.A !== 'g')) dd = (dd + sp0 * dt) % total; let d = dd; let k = 0; while (k < seg.length - 1 && d > seg[k]) { d -= seg[k]; k++; } const f = Math.min(1, d / seg[k]); const a = pts[k]; const b = pts[k + 1]; c.position.set(a.x + (b.x - a.x) * f, 0, a.z + (b.z - a.z) * f); c.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); });
+    let dd = off; let lastT = 0; ticks.push((t) => { const dt = Math.min(0.1, Math.max(0, t - lastT)); lastT = t; const onEntrance = dd < seg[0]; dd = (dd + sp0 * dt) % total; let d = dd; let k = 0; while (k < seg.length - 1 && d > seg[k]) { d -= seg[k]; k++; } const f = Math.min(1, d / seg[k]); const a = pts[k]; const b = pts[k + 1]; c.position.set(a.x + (b.x - a.x) * f, 0, a.z + (b.z - a.z) * f); c.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); });
   });
   { const lot = L.lots[0]; if (lot.ems) { const x = lot.x0 + 0.38 + lot.emsAt * 0.72; const amb = new THREE.Group(); amb.position.set(X(lot.x0 + 3.2), 0, lot.rows[0] + 0.55); dyn.add(amb); B(amb, 0.5, 0.3, 1.1, '#f8fafc', 0, 0.06, 0); B(amb, 0.52, 0.06, 0.4, '#dc2626', 0, 0.18, 0.1); const r = B(amb, 0.2, 0.06, 0.1, '#ef4444', -0.1, 0.36, -0.2, { e: 0.1 }); const bl = B(amb, 0.2, 0.06, 0.1, '#3b82f6', 0.1, 0.36, -0.2, { e: 0.1 }); r.material = r.material.clone(); bl.material = bl.material.clone();
       ticks.push((t) => { const on = Math.floor(t * 4) % 2 === 0; r.material.emissiveIntensity = on ? 1.4 : 0.1; bl.material.emissiveIntensity = on ? 0.1 : 1.4; }); void x; } }
