@@ -1,0 +1,7 @@
+node_modules/
+config.env
+.env
+data/*.json
+data/.session-secret
+data/layout-history/
+data/scan-previews/

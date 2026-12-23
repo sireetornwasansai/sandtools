@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="th">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ตั้งค่ากล้องวงจรปิด</title><link rel="stylesheet" href="/common.css"><link rel="stylesheet" href="/cameras.css"></head>
+<body>
+<header class="topbar"><h1>⚙️ ตั้งค่ากล้องวงจรปิด</h1><span id="navSlot"></span><span class="sp"></span><button class="btn small" id="btnLogout">ออกจากระบบ</button></header>
+<main class="wrap">
+  <section class="stats" id="stats"></section>
+  <div class="tabs"><button data-t="list" class="on">รายการกล้อง</button><button data-t="scan">สแกนหากล้องอัตโนมัติ</button></div>
+  <section id="tabList">
+    <div class="row bar"><input id="q" type="search" placeholder="🔍 ค้นหากล้อง" style="max-width:260px"><span class="sp" style="flex:1"></span><button class="btn" id="btnBulkDel" disabled>🗑 ลบที่เลือก</button><button class="btn primary" id="btnAdd">＋ เพิ่มกล้อง</button></div>
+    <div class="tblwrap"><table class="t" id="tbl"><thead><tr><th><input type="checkbox" id="chkAll"></th><th>ชื่อ</th><th>URL (ปิดรหัสผ่าน)</th><th>สถานะ</th><th>จุดวาง 3D</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section id="tabScan" class="hide">
+    <div class="card2">
+      <div class="grid3"><div><label class="f">IP กล้อง/NVR (คั่นด้วยคอมมา)</label><input id="scIps" type="text" placeholder="192.168.1.111,192.168.1.222 หรือ demo (ทดสอบ)"></div><div><label class="f">รายการช่อง (xNN = 1NN..100NN)</label><input id="scCh" type="text" value="x02,x01"></div><div><label class="f">หยุดเมื่อไม่พบติดกัน (ช่อง)</label><input id="scMiss" type="number" min="1" max="20" value="3"></div></div>
+      <label class="f">แม่แบบ URL — {ip} และ {ch} จะถูกแทนที่ (รหัสผ่านตั้งที่เซิร์ฟเวอร์ใน CCTV_RTSP_TEMPLATE / CCTV_CREDENTIALS)</label><input id="scTpl" type="text" placeholder="ใช้ค่าจาก config.env">
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="btnScan">▶ เริ่มสแกน</button><button class="btn" id="btnScanStop" disabled>■ หยุด</button><button class="btn" id="btnDemoFill" title="กรอกค่าตัวอย่างโหมดทดสอบ">🧪 ใช้ค่าทดสอบ demo://</button><span id="scState" class="muted"></span></div>
+      <div class="bar2"><div id="scBar"></div></div>
+    </div>
+    <div class="row bar"><span class="muted" id="scCount">ยังไม่มีผลสแกน</span><span style="flex:1"></span><button class="btn primary" id="btnAddSel" disabled>＋ เพิ่มที่เลือกเข้าระบบ</button></div>
+    <div id="scGrid" class="scgrid"></div>
+  </section>
+</main>
+<script type="module" src="/cameras.js"></script>
+</body></html>

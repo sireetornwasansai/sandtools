@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แผนที่ 3 มิติ โรงพยาบาลสันทราย</title>
+<link rel="stylesheet" href="/common.css"><link rel="stylesheet" href="/app.css">
+</head>
+<body class="app">
+<div id="stage"></div>
+<header class="hud top">
+  <button id="btnPanel" class="btn small" title="เปิด/ปิดแผงรายการ">☰</button>
+  <strong id="siteTitle">🏥 โรงพยาบาลสันทราย</strong><span class="badge" id="modeBadge">แผนที่ 3 มิติ</span>
+  <span class="sp"></span><span id="navSlot"></span>
+</header>
+<aside id="panel" class="hud panel">
+  <div class="p-head"><input id="q" type="search" placeholder="🔍 ค้นหาอาคาร / กล้อง"></div>
+  <div class="p-tabs"><button data-tab="b" class="on">อาคาร</button><button data-tab="c">กล้อง <span id="camCount" class="badge">0</span></button><button data-tab="l">ชั้นข้อมูล</button></div>
+  <div id="tabB" class="p-body"></div>
+  <div id="tabC" class="p-body hide"></div>
+  <div id="tabL" class="p-body hide">
+    <label class="chk"><input type="checkbox" id="lyLabels" checked> ป้ายชื่ออาคาร</label>
+    <label class="chk"><input type="checkbox" id="lyTrees" checked> ต้นไม้</label>
+    <label class="chk"><input type="checkbox" id="lyPins" checked> หมุดกล้อง</label>
+    <label class="chk"><input type="checkbox" id="lyCars" checked> รถยนต์</label>
+    <p class="muted" style="margin:12px 4px;font-size:12.5px">ลาก = หมุน · คลิกขวาลาก = เลื่อน · ล้อเมาส์ = ซูม · คลิกอาคาร/หมุดกล้องเพื่อดูรายละเอียด</p>
+  </div>
+</aside>
+<div class="hud tools">
+  <button id="btnReset" class="btn small">⟲ ภาพรวม</button><button id="btnTop" class="btn small">⬆ มุมบน</button><button id="btnSpin" class="btn small">⟳ หมุนเอง</button>
+</div>
+<div id="card" class="hud card hide"></div>
+<div id="camWin" class="hud camwin hide"></div>
+<div id="editorSlot"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
